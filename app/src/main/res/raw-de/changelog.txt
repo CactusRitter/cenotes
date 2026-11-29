@@ -1,3 +1,6 @@
+## 2.4.3
+- Brutalistisches Design: Farbiger Text auf Gelb ist jetzt mit jeder Akzentfarbe gut lesbar.
+
 ## 2.4.2
 - Diagnose: Die Schaltflächen springen in eine neue Zeile, wenn sie nicht passen.
 

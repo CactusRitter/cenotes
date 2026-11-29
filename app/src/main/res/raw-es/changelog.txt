@@ -1,3 +1,6 @@
+## 2.4.3
+- Diseño Brutalista: el texto de color sobre el amarillo ahora se lee bien con cualquier color de acento.
+
 ## 2.4.2
 - Diagnóstico: los botones bajan de línea cuando no caben.
 

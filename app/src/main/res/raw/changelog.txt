@@ -1,3 +1,6 @@
+## 2.4.3
+- Brutalist design: coloured text on yellow is now easy to read with any accent colour.
+
 ## 2.4.2
 - Diagnostics: the buttons now wrap to a new line when they don't fit.
 
