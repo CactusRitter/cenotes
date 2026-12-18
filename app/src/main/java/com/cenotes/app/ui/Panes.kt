@@ -76,55 +76,24 @@ fun ScreenBackground(modifier: Modifier = Modifier, content: @Composable BoxScop
 }
 
 /** From this window width (dp) the list and the open note are shown side by side: tablets, open foldables. */
-const val TWO_PANE_MIN_WIDTH = 840
+val TWO_PANE_MIN_WIDTH = com.ce.kit.ui.WindowTokens.expandedWidth.value.toInt()
 
 /** [content] centred, no wider than CeKit's content width (on a phone it simply fills the screen). */
 @Composable
 fun Centered(content: @Composable () -> Unit) = com.ce.kit.ui.Centered(content = content)
 
 /**
- * The list on the start side (or the end side, as chosen in Settings) and the open note beside it (wide windows). The
- * list takes about a third of the width (between 360 and 480 dp); with no note open, the other side says where to tap.
- * [openKey] tells one opened note from another (a new key = another note, which comes in with its own animation).
+ * The list and the open note side by side (wide windows), on the one shared background. The note has its own side, so
+ * the card-to-note growing of phones does not apply there.
  */
 @Composable
 fun TwoPane(list: @Composable () -> Unit, openKey: String?, note: @Composable (String) -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val listWidth = (maxWidth * 0.36f).coerceIn(360.dp, 480.dp)
-        val listOnRight = LocalListOnRight.current
-        Row(Modifier.fillMaxSize()) {
-          CompositionLocalProvider(LocalSharedBackdrop provides true) {
-            if (!listOnRight) Box(Modifier.width(listWidth).fillMaxHeight()) { list() }
-            Box(Modifier.weight(1f).fillMaxHeight()) {
-                AnimatedContent(
-                    targetState = openKey,
-                    transitionSpec = {
-                        (fadeIn(glassSpring()) + scaleIn(softBounceSpring(), initialScale = 0.96f)) togetherWith fadeOut(glassSpring())
-                    },
-                    label = "notePane",
-                ) { key ->
-                    // The card-to-note growing of phones does not apply here: the note has its own side.
-                    CompositionLocalProvider(LocalNoteTransition provides null) {
-                        if (key != null) {
-                            note(key)
-                        } else {
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Icon(NotesIcon, null, Modifier.size(48.dp), tint = onBackdrop(MaterialTheme.colorScheme.onSurfaceVariant))
-                                    Text(
-                                        stringResource(R.string.pane_empty),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        textAlign = TextAlign.Center,
-                                        color = onBackdrop(MaterialTheme.colorScheme.onSurfaceVariant),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            if (listOnRight) Box(Modifier.width(listWidth).fillMaxHeight()) { list() }
-          }
-        }
+    CompositionLocalProvider(LocalSharedBackdrop provides true) {
+        com.ce.kit.ui.TwoPane(
+            list = list,
+            openKey = openKey,
+            emptyIcon = NotesIcon,
+            emptyText = stringResource(R.string.pane_empty),
+        ) { key -> CompositionLocalProvider(LocalNoteTransition provides null) { note(key) } }
     }
 }
