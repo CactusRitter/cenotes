@@ -748,19 +748,7 @@ private fun SideMenu(
     onDismiss: () -> Unit,
 ) {
     com.ce.kit.ui.GlassDrawerSheet(onDismiss) {
-            // Settings is a small button in the top corner of the menu: always reachable, without taking a row.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                Box(
-                    Modifier
-                        .pressScale(0.85f)
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.settings), onClick = onSettings),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(Icons.Filled.Settings, stringResource(R.string.settings), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            com.ce.kit.ui.DrawerSettingsButton(stringResource(R.string.settings), onSettings)
             // Where the notes are, in Keep's order: all of them, the ones that will remind you, then put away.
             val places = listOf(
                 Triple(Section.All, NotesIcon, R.string.section_notes),
@@ -793,43 +781,6 @@ private fun SideMenu(
 /** The delay of the [n]th row after [start]: 22 ms apart, but never a long wait on a long list (as in Cemail). */
 private fun menuStagger(start: Int, n: Int) = minOf(start + n * 22, start + 330)
 
-/** One row of the side menu: a glass pill, raised (and its icon in the accent colour) when it is the one on screen. */
-@Composable
-private fun MenuRow(
-    icon: ImageVector,
-    text: String,
-    selected: Boolean,
-    revealed: Boolean,
-    delayMillis: Int,
-    iconTint: Color? = null,
-    count: Int? = null,
-    onClick: () -> Unit,
-) {
-    Row(
-        Modifier
-            .popIn(revealed, delayMillis = delayMillis, initialScale = 0.8f)
-            .pressScale(0.96f)
-            .fillMaxWidth()
-            .glass(RoundedCornerShape(50), if (selected) GlassKind.Pinned else GlassKind.Card)
-            .selectable(selected = selected, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Icon(icon, null, tint = iconTint ?: if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
-        Text(
-            text,
-            Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (count != null && count > 0) {
-            Text(count.toString(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        }
-    }
-}
 
 @Composable
 private fun SearchField(value: String, onValueChange: (String) -> Unit, hazeState: HazeState) {
@@ -1172,3 +1123,16 @@ private fun TrashHeader(onEmpty: () -> Unit) {
         SoftButton(stringResource(R.string.empty_trash), onEmpty)
     }
 }
+
+/** One row of the side menu: the kit's [com.ce.kit.ui.DrawerRow], popping in one after another when the menu opens. */
+@Composable
+private fun MenuRow(
+    icon: ImageVector,
+    text: String,
+    selected: Boolean,
+    revealed: Boolean,
+    delayMillis: Int,
+    iconTint: Color? = null,
+    count: Int? = null,
+    onClick: () -> Unit,
+) = com.ce.kit.ui.DrawerRow(icon, text, selected, onClick, iconTint = iconTint, count = count, revealed = revealed, delayMillis = delayMillis)
