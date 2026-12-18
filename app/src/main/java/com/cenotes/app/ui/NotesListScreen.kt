@@ -278,7 +278,8 @@ fun NotesListScreen(
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides drawerDirection, com.ce.kit.ui.glass.LocalHazeState provides hazeState) {
     ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = !selecting,
+        // The menu opens only with its ☰ button, never with a swipe (César, 2026-12-18, the same in every Ce app); a swipe still closes it.
+        gesturesEnabled = drawerState.isOpen && !selecting,
         drawerContent = {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides direction) {
             SideMenu(
