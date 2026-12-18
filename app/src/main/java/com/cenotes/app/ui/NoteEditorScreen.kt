@@ -19,7 +19,6 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -221,6 +220,7 @@ fun NoteEditorScreen(
     val appSettings by viewModel.settings.collectAsStateWithLifecycle()
     SideEffect { editor.checkedToBottom = appSettings.checkedToBottom }
     val context = LocalContext.current
+    val snack = com.ce.kit.ui.LocalSnack.current
     val scope = rememberCoroutineScope()
     val images = viewModel.images
 
@@ -258,7 +258,7 @@ fun NoteEditorScreen(
         if (uris.isEmpty()) return
         scope.launch {
             val names = viewModel.importImages(uris)
-            if (names.size < uris.size) Toast.makeText(context, imageError, Toast.LENGTH_SHORT).show()
+            if (names.size < uris.size) snack.show(imageError)
             editor.insertImages(names)
         }
     }
@@ -290,7 +290,7 @@ fun NoteEditorScreen(
         try {
             dictation.launch(intent)
         } catch (e: android.content.ActivityNotFoundException) {
-            Toast.makeText(context, dictateMissing, Toast.LENGTH_LONG).show()
+            snack.show(dictateMissing)
         }
     }
 
@@ -416,7 +416,7 @@ fun NoteEditorScreen(
                                 onClick = {
                                     moreMenuOpen = false
                                     if (!locked && !Unlock.available(context)) {
-                                        Toast.makeText(context, noLockText, Toast.LENGTH_LONG).show()
+                                        snack.show(noLockText)
                                     } else if (!closed) {
                                         closed = true
                                         if (loaded) viewModel.saveAndLock(original, title, editor.toMarkdown(), pinned, labelIds, archived, color, Reminder(reminderAt, Repeat.of(reminderRepeat), placeId, placeLeave), !locked)
@@ -615,7 +615,7 @@ fun NoteEditorScreen(
                 exporting = false
                 scope.launch {
                     runCatching { context.startActivity(exportNote(context, title, editor.toMarkdown(), images, format)) }
-                        .onFailure { Toast.makeText(context, exportFailedText, Toast.LENGTH_SHORT).show() }
+                        .onFailure { snack.show(exportFailedText) }
                 }
             },
             onDismiss = { exporting = false },
@@ -865,6 +865,7 @@ private fun ImageBlock(
 ) {
     val file = fileFor(block.imageName)
     val context = LocalContext.current
+    val snack = com.ce.kit.ui.LocalSnack.current
     val scope = rememberCoroutineScope()
     val noText = stringResource(R.string.image_text_none)
     val failed = stringResource(R.string.image_text_failed)
@@ -880,11 +881,11 @@ private fun ImageBlock(
         onExtractText = {
             scope.launch {
                 val text = runCatching { textFromImage(context, file) }.getOrElse { e ->
-                    Toast.makeText(context, if (e is TextReaderNotReady) preparing else failed, Toast.LENGTH_LONG).show()
+                    snack.show(if (e is TextReaderNotReady) preparing else failed)
                     return@launch
                 }
                 if (text.isEmpty()) {
-                    Toast.makeText(context, noText, Toast.LENGTH_SHORT).show()
+                    snack.show(noText)
                     return@launch
                 }
                 var after = editor.blocks.indexOf(block)

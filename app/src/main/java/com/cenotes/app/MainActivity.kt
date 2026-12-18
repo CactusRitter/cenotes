@@ -184,6 +184,7 @@ class MainActivity : FragmentActivity() {
                 CompositionLocalProvider(com.ce.kit.ui.glass.LocalListOnRight provides (settings.listOnRight && twoPane)) {
                 // One background behind everything: on wide screens it shows beside a centred screen.
                 com.ce.kit.ui.glass.GlassBackground {
+                com.ce.kit.ui.SnackHost(androidx.compose.ui.Modifier.fillMaxSize()) {
                 SharedTransitionLayout {
                 AnimatedContent(
                     targetState = screen,
@@ -230,6 +231,7 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                   }
+                }
                 }
                 }
                 }
