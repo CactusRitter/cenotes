@@ -188,7 +188,6 @@ fun NotesListScreen(
     val selected by viewModel.selected.collectAsStateWithLifecycle()
     val unlocked by viewModel.unlocked.collectAsStateWithLifecycle()
     val undo by viewModel.undo.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
     val hazeState = rememberHazeState()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -249,12 +248,7 @@ fun NotesListScreen(
     BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
 
     val undoLabel = stringResource(R.string.undo)
-    LaunchedEffect(undo) {
-        val event = undo ?: return@LaunchedEffect
-        snackbarHostState.currentSnackbarData?.dismiss()
-        val result = snackbarHostState.showSnackbar(event.message, undoLabel, duration = SnackbarDuration.Short)
-        if (result == SnackbarResult.ActionPerformed) viewModel.performUndo(event) else viewModel.dismissUndo(event)
-    }
+    val undoSnack = undo?.let { com.ce.kit.ui.GlassSnack(it.id, it.message, undoLabel, 5_000L) }
 
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -549,27 +543,15 @@ fun NotesListScreen(
                 }
             }
 
-            SnackbarHost(
-                snackbarHostState,
-                Modifier
+            com.ce.kit.ui.GlassSnackbarHost(
+                message = undoSnack,
+                onAction = { undo?.let(viewModel::performUndo) },
+                onTimeout = { undo?.let(viewModel::dismissUndo) },
+                modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
                     .padding(start = 16.dp, end = 16.dp, bottom = 96.dp),
-            ) { data ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 60.dp)
-                        .glass(RoundedCornerShape(28.dp), GlassKind.Menu, elevation = 10.dp)
-                        .padding(start = 22.dp, end = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(data.visuals.message, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                    data.visuals.actionLabel?.let { label ->
-                        SoftButton(label, { data.performAction() })
-                    }
-                }
-            }
+            )
         }
         }
     }
