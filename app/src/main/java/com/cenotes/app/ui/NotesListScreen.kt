@@ -158,7 +158,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 
-private val HeaderHeight = 72.dp
+private val HeaderHeight = com.ce.kit.ui.CeHeaderHeight
 private val SearchHeight = 68.dp
 
 @Composable
@@ -485,35 +485,24 @@ fun NotesListScreen(
                     )
                 } else {
                     // Menu on the left, section title centred, search + new note on the right.
-                    Box(Modifier.fillMaxWidth().height(HeaderHeight), contentAlignment = Alignment.Center) {
-                        GlassIconButton(
-                            Icons.Filled.Menu,
-                            stringResource(R.string.menu),
-                            { scope.launch { drawerState.open() } },
-                            Modifier.align(Alignment.CenterStart),
-                            hazeState = hazeState,
-                        )
-                        Text(
-                            sectionTitle,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = onBackdrop(MaterialTheme.colorScheme.onSurface),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 76.dp),
-                        )
+                    com.ce.kit.ui.CeHeader(
+                        start = {
+                            GlassIconButton(Icons.Filled.Menu, stringResource(R.string.menu), { scope.launch { drawerState.open() } }, hazeState = hazeState)
+                        },
+                        title = { com.ce.kit.ui.CeHeaderTitle(sectionTitle) },
                         // Like Cemail: a round search button opposite the menu one (new note is the button at the bottom).
-                        GlassIconButton(
-                            if (searchOpen) Icons.Filled.Close else Icons.Filled.Search,
-                            stringResource(if (searchOpen) R.string.clear_search else R.string.search),
-                            {
-                                if (searchOpen) viewModel.setQuery("")
-                                searchOpen = !searchOpen
-                            },
-                            Modifier.align(Alignment.CenterEnd),
-                            hazeState = hazeState,
-                        )
-                    }
+                        end = {
+                            GlassIconButton(
+                                if (searchOpen) Icons.Filled.Close else Icons.Filled.Search,
+                                stringResource(if (searchOpen) R.string.clear_search else R.string.search),
+                                {
+                                    if (searchOpen) viewModel.setQuery("")
+                                    searchOpen = !searchOpen
+                                },
+                                hazeState = hazeState,
+                            )
+                        },
+                    )
                 }
                 AnimatedVisibility(
                     visible = searchOpen,
