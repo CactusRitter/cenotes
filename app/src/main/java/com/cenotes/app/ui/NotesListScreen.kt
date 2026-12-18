@@ -965,36 +965,15 @@ private fun NoteCard(
     }
 }
 
-/** Same shape as Celander's "Welcome" card: icon, title, one line, and a filled accent button. */
+/** First-start card, the kit's: icon, title, one line and a filled accent button. */
 @Composable
 private fun WelcomeCard(onCreate: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier
-            .fillMaxWidth()
-            .glass(RoundedCornerShape(32.dp), GlassKind.Chrome, elevation = 10.dp)
-            .padding(22.dp),
+    com.ce.kit.ui.WelcomeCard(
+        title = stringResource(R.string.welcome_title),
+        text = stringResource(R.string.welcome_text),
+        icon = { Icon(Icons.Filled.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+        modifier = modifier,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(40.dp).glass(CircleShape, GlassKind.Pinned),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Filled.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            }
-            Spacer(Modifier.width(12.dp))
-            Text(
-                stringResource(R.string.welcome_title),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-            )
-        }
-        Spacer(Modifier.height(10.dp))
-        Text(
-            stringResource(R.string.welcome_text),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(18.dp))
         AccentButton(stringResource(R.string.create_first_note), onCreate, icon = Icons.Filled.Add)
     }
 }
