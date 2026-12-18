@@ -1,3 +1,6 @@
+## 2.4.4
+- Neues Symbol: das Zeichen in der Mitte und ein Korallenpunkt oben rechts, gleich in allen Ce-Apps.
+
 ## 2.4.3
 - Brutalistisches Design: Farbiger Text auf Gelb ist jetzt mit jeder Akzentfarbe gut lesbar.
 

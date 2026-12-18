@@ -1,3 +1,6 @@
+## 2.4.4
+- Icono nuevo: el símbolo centrado y un punto coral arriba a la derecha, igual en todas las apps Ce.
+
 ## 2.4.3
 - Diseño Brutalista: el texto de color sobre el amarillo ahora se lee bien con cualquier color de acento.
 

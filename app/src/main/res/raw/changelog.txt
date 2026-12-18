@@ -1,3 +1,6 @@
+## 2.4.4
+- New icon: the symbol is centred, with a coral dot at the top right, the same in all Ce apps.
+
 ## 2.4.3
 - Brutalist design: coloured text on yellow is now easy to read with any accent colour.
 
