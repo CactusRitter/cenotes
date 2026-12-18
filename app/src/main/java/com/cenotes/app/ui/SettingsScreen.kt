@@ -1,8 +1,12 @@
 package com.cenotes.app.ui
 
-import com.ce.kit.ui.settings.RestoreRow
-import com.ce.kit.backup.NotABackupException
-import com.ce.kit.backup.TooNewException
+import com.ce.kit.ui.settings.BackupController
+import com.ce.kit.ui.settings.BackupDialogs
+import com.ce.kit.ui.settings.BackupOps
+import com.ce.kit.ui.settings.BackupPage
+import com.ce.kit.ui.settings.BackupSection
+import com.ce.kit.ui.settings.BackupTexts
+import com.ce.kit.ui.settings.rememberBackupController
 import com.ce.kit.ui.settings.AppearancePage as KitAppearancePage
 import com.ce.kit.ui.settings.CeAppearanceActions
 import com.ce.kit.ui.settings.ChoiceChip
@@ -160,7 +164,7 @@ fun SettingsScreen(
         background = false, // the one glass background is drawn behind every screen (LocalSharedBackdrop)
         overlay = {
             ColorEditorDialogs(colorEditor, onAdd = onAddColor, onEdit = onEditColor, onDelete = onDeleteColor)
-            backupUi.dialogs()
+            BackupDialogs(backupUi)
         },
     ) { target ->
         when (target) {
@@ -253,173 +257,85 @@ private fun LabelColorsPage(settings: AppSettings, editor: ColorEditorState) {
 
 // --- Backup ---
 
-/**
- * Backups are one .zip the user saves and picks with the system file picker (Drive, Downloads, a USB stick…). A dialog
- * asks what goes in (notes, with or without images; settings). Importing looks inside the file and asks what to restore. See [Backup] for the container.
- */
-@OptIn(ExperimentalLayoutApi::class)
-/** What the backup page needs: its two buttons, its status line, and its dialogs (see [dialogs]). */
-private class BackupUi(val create: () -> Unit, val import: () -> Unit, val working: Boolean, val status: String?, val dialogs: @Composable () -> Unit)
+// The page, the dialogs and the controller are common (CeKit ui/settings/BackupUi.kt); here only what is Cenotes'.
+
+private const val NOTES = "notes"
+private const val IMAGES = "images"
+private const val SETTINGS = "settings"
+
+private val backupSections = listOf(
+    BackupSection(NOTES, R.string.backup_restore_notes),
+    BackupSection(IMAGES, R.string.backup_with_images, parent = NOTES),
+    // Restoring: settings start off when the file carries notes too.
+    BackupSection(SETTINGS, R.string.backup_restore_settings, restoreDefault = { NOTES !in it }),
+)
+
+private val backupTexts = BackupTexts(
+    title = R.string.backup,
+    summary = R.string.backup_summary,
+    create = R.string.backup_create,
+    import = R.string.backup_import,
+    working = R.string.backup_working,
+    createTitle = R.string.backup_create_title,
+    createConfirm = R.string.backup_create_confirm,
+    restoreTitle = R.string.backup_restore_title,
+    restoreConfirm = R.string.backup_restore_confirm,
+    notThisApp = R.string.backup_not_cenotes,
+    tooNew = R.string.backup_too_new,
+    failed = R.string.backup_failed,
+)
+
+private class CenotesBackupOps(
+    private val backup: Backup,
+    private val resources: android.content.res.Resources,
+    private val onNotesImported: () -> Unit,
+    private val onSettingsRestored: () -> Unit,
+) : BackupOps {
+    override suspend fun inspect(uri: android.net.Uri): Set<String> {
+        val c = backup.inspect(uri)
+        return setOfNotNull(NOTES.takeIf { c.notes }, SETTINGS.takeIf { c.settings })
+    }
+
+    override suspend fun export(uri: android.net.Uri, chosen: Set<String>): String {
+        val notes = NOTES in chosen
+        val settings = SETTINGS in chosen
+        val r = backup.export(uri, notes, IMAGES in chosen, settings)
+        return listOfNotNull(
+            if (notes) resources.getString(R.string.backup_exported, r.notes, r.images) else null,
+            if (settings) resources.getString(R.string.backup_exported_settings) else null,
+        ).joinToString(" ")
+    }
+
+    override suspend fun import(uri: android.net.Uri, chosen: Set<String>): String {
+        val r = backup.import(uri, NOTES in chosen, SETTINGS in chosen)
+        if (r.notesRestored) onNotesImported()
+        if (r.settingsRestored) onSettingsRestored()
+        return listOfNotNull(
+            if (r.notesRestored) resources.getString(R.string.backup_imported, r.added, r.skipped, r.images) else null,
+            if (r.updated > 0) resources.getString(R.string.backup_imported_updated, r.updated) else null,
+            if (r.kept > 0) resources.getString(R.string.backup_imported_kept, r.kept) else null,
+            if (r.settingsRestored) resources.getString(R.string.backup_imported_settings) else null,
+        ).joinToString(" ")
+    }
+
+    override fun fileName(chosen: Set<String>, date: String): String {
+        val name = when {
+            NOTES in chosen && SETTINGS in chosen -> R.string.backup_file_all
+            NOTES in chosen -> R.string.backup_file_notes
+            else -> R.string.backup_file_settings
+        }
+        return resources.getString(name, date)
+    }
+}
 
 @Composable
-private fun rememberBackupUi(backup: Backup, onNotesImported: () -> Unit, onSettingsRestored: () -> Unit): BackupUi {
+private fun rememberBackupUi(backup: Backup, onNotesImported: () -> Unit, onSettingsRestored: () -> Unit): BackupController {
     val resources = androidx.compose.ui.platform.LocalResources.current
-    val scope = rememberCoroutineScope()
-    // What the user chose in the create dialog, kept while the file picker is open.
-    var creating by rememberSaveable { mutableStateOf(false) }
-    var chosen by rememberSaveable { mutableStateOf(Triple(true, true, true)) }
-    // The file the user picked and what is inside it, while they choose what to restore.
-    var pending by remember { mutableStateOf<Pair<android.net.Uri, Backup.Contents>?>(null) }
-    var working by remember { mutableStateOf(false) }
-    var message by rememberSaveable { mutableStateOf<String?>(null) }
-
-    fun run(block: suspend () -> String) {
-        working = true
-        message = null
-        scope.launch {
-            message = try {
-                block()
-            } catch (e: NotABackupException) {
-                resources.getString(R.string.backup_not_cenotes)
-            } catch (e: TooNewException) {
-                resources.getString(R.string.backup_too_new)
-            } catch (e: Exception) {
-                resources.getString(R.string.backup_failed, e.localizedMessage ?: e.javaClass.simpleName)
-            }
-            working = false
-        }
-    }
-
-    val createLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        if (uri != null) run {
-            val (notes, images, settings) = chosen
-            val r = backup.export(uri, notes, images, settings)
-            listOfNotNull(
-                if (notes) resources.getString(R.string.backup_exported, r.notes, r.images) else null,
-                if (settings) resources.getString(R.string.backup_exported_settings) else null,
-            ).joinToString(" ")
-        }
-    }
-    // The dialogs are not drawn here (a GlassDialog fills its box): the screen calls [BackupUi.dialogs] in its full-size Box.
-    val createDialog: @Composable () -> Unit = {
-    if (creating) {
-        CreateDialog(
-            onDismiss = { creating = false },
-            onCreate = { notes, images, settings ->
-                creating = false
-                chosen = Triple(notes, images, settings)
-                val date = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
-                val name = when {
-                    notes && settings -> R.string.backup_file_all
-                    notes -> R.string.backup_file_notes
-                    else -> R.string.backup_file_settings
-                }
-                createLauncher.launch(resources.getString(name, date))
-            },
-        )
-    }
-    }
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) run {
-            pending = uri to backup.inspect(uri)
-            ""
-        }
-    }
-    val restoreDialog: @Composable () -> Unit = {
-    pending?.let { (uri, contents) ->
-        RestoreDialog(
-            contents = contents,
-            onDismiss = { pending = null },
-            onRestore = { notes, settings ->
-                pending = null
-                run {
-                    val r = backup.import(uri, notes, settings)
-                    if (r.notesRestored) onNotesImported()
-                    if (r.settingsRestored) onSettingsRestored()
-                    listOfNotNull(
-                        if (r.notesRestored) resources.getString(R.string.backup_imported, r.added, r.skipped, r.images) else null,
-                        if (r.updated > 0) resources.getString(R.string.backup_imported_updated, r.updated) else null,
-                        if (r.kept > 0) resources.getString(R.string.backup_imported_kept, r.kept) else null,
-                        if (r.settingsRestored) resources.getString(R.string.backup_imported_settings) else null,
-                    ).joinToString(" ")
-                }
-            },
-        )
-    }
-    }
-    return BackupUi(
-        create = { creating = true },
-        import = {
-            // Any file: some devices label a .zip with another type (x-zip, x-compressed…) and the picker would grey it
-            // out. Backup.inspect checks that it is a Cenotes backup and says so if it is not.
-            importLauncher.launch(arrayOf("*/*"))
-        },
-        working = working,
-        status = if (working) resources.getString(R.string.backup_working) else message,
-        dialogs = { createDialog(); restoreDialog() },
-    )
+    val notes = androidx.compose.runtime.rememberUpdatedState(onNotesImported)
+    val settings = androidx.compose.runtime.rememberUpdatedState(onSettingsRestored)
+    val ops = remember(backup) { CenotesBackupOps(backup, resources, { notes.value() }, { settings.value() }) }
+    return rememberBackupController(ops, backupSections, backupTexts)
 }
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun BackupPage(ui: BackupUi) {
-    SettingsCard {
-        Text(stringResource(R.string.backup), style = MaterialTheme.typography.titleSmall)
-        Text(stringResource(R.string.backup_summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChoiceChip(stringResource(R.string.backup_create), selected = false, enabled = !ui.working, onClick = ui.create)
-            ChoiceChip(stringResource(R.string.backup_import), selected = false, enabled = !ui.working, onClick = ui.import)
-        }
-        if (!ui.status.isNullOrEmpty()) {
-            Text(ui.status, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-        }
-    }
-}
-
-/** Asks what to back up: notes (with images or not) and/or settings; at least one of the two. */
-@Composable
-private fun CreateDialog(onDismiss: () -> Unit, onCreate: (notes: Boolean, images: Boolean, settings: Boolean) -> Unit) {
-    var notes by rememberSaveable { mutableStateOf(true) }
-    var images by rememberSaveable { mutableStateOf(true) }
-    var settings by rememberSaveable { mutableStateOf(true) }
-    com.ce.kit.ui.GlassDialog(
-        visible = true,
-        title = stringResource(R.string.backup_create_title),
-        message = "",
-        confirmLabel = stringResource(R.string.backup_create_confirm),
-        onConfirm = { onCreate(notes, images, settings) },
-        onDismiss = onDismiss,
-        confirmEnabled = notes || settings,
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            RestoreRow(R.string.backup_restore_notes, notes) { notes = it }
-            if (notes) RestoreRow(R.string.backup_with_images, images, modifier = Modifier.padding(start = 32.dp)) { images = it }
-            RestoreRow(R.string.backup_restore_settings, settings) { settings = it }
-        }
-    }
-}
-
-/** Asks what to restore from a backup, with a switch only for what the file carries. Settings start off when notes are there too. */
-@Composable
-private fun RestoreDialog(contents: Backup.Contents, onDismiss: () -> Unit, onRestore: (notes: Boolean, settings: Boolean) -> Unit) {
-    var notes by remember { mutableStateOf(contents.notes) }
-    var settings by remember { mutableStateOf(contents.settings && !contents.notes) }
-    com.ce.kit.ui.GlassDialog(
-        visible = true,
-        title = stringResource(R.string.backup_restore_title),
-        message = "",
-        confirmLabel = stringResource(R.string.backup_restore_confirm),
-        onConfirm = { onRestore(notes, settings) },
-        onDismiss = onDismiss,
-        confirmEnabled = notes || settings,
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (contents.notes) RestoreRow(R.string.backup_restore_notes, notes) { notes = it }
-            if (contents.settings) RestoreRow(R.string.backup_restore_settings, settings) { settings = it }
-        }
-    }
-}
-
 
 // --- Updates ---
 
