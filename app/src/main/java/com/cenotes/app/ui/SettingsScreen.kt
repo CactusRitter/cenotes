@@ -1,5 +1,6 @@
 package com.cenotes.app.ui
 
+import com.ce.kit.ui.settings.RestoreRow
 import com.ce.kit.backup.NotABackupException
 import com.ce.kit.backup.TooNewException
 import com.ce.kit.ui.settings.AppearancePage as KitAppearancePage
@@ -419,37 +420,6 @@ private fun RestoreDialog(contents: Backup.Contents, onDismiss: () -> Unit, onRe
     }
 }
 
-/**
- * One choice of the restore dialog: a checkbox and its label, the whole row toggles. The box is the same one as in a
- * checklist (Material's, or the Windows 98 one in Retro 98), so it follows every design.
- */
-@Composable
-private fun RestoreRow(label: Int, checked: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .toggleable(value = checked, role = androidx.compose.ui.semantics.Role.Checkbox, onValueChange = onChange)
-            .padding(vertical = 4.dp),
-    ) {
-        com.ce.kit.ui.glass.TaskCheckbox(
-            checked = checked,
-            onCheckedChange = null,
-            modifier = Modifier.padding(start = 2.dp, end = 14.dp),
-            size = 18.dp,
-        ) {
-            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalMinimumInteractiveComponentSize provides 0.dp) {
-                androidx.compose.material3.Checkbox(
-                    checked = checked,
-                    onCheckedChange = null,
-                    colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary),
-                    modifier = Modifier.padding(end = 12.dp),
-                )
-            }
-        }
-        Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
-    }
-}
 
 // --- Updates ---
 
