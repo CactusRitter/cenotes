@@ -188,10 +188,6 @@
     <string name="place_permission_open">Abrir ajustes</string>
     <string name="place_chip_arrive">Al llegar a %1$s</string>
     <string name="place_chip_leave">Al salir de %1$s</string>
-    <string name="pick_date">Elige el día</string>
-    <string name="pick_time">Elige la hora</string>
-    <string name="pick_next">Siguiente</string>
-    <string name="pick_set">Aceptar</string>
     <string name="color_swatch">Color</string>
     <string name="label_color_change">Cambiar el color de la etiqueta</string>
     <string name="note_open">Abrir</string>

@@ -190,10 +190,6 @@
     <string name="place_permission_open">Open settings</string>
     <string name="place_chip_arrive">Arriving at %1$s</string>
     <string name="place_chip_leave">Leaving %1$s</string>
-    <string name="pick_date">Choose the day</string>
-    <string name="pick_time">Choose the time</string>
-    <string name="pick_next">Next</string>
-    <string name="pick_set">Set</string>
     <string name="color_swatch">Colour</string>
     <string name="label_color_change">Change the label colour</string>
     <string name="note_open">Open</string>

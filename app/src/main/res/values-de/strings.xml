@@ -186,10 +186,6 @@
     <string name="place_permission_open">Einstellungen öffnen</string>
     <string name="place_chip_arrive">Bei Ankunft: %1$s</string>
     <string name="place_chip_leave">Beim Verlassen: %1$s</string>
-    <string name="pick_date">Wähle den Tag</string>
-    <string name="pick_time">Wähle die Uhrzeit</string>
-    <string name="pick_next">Weiter</string>
-    <string name="pick_set">Übernehmen</string>
     <string name="color_swatch">Farbe</string>
     <string name="label_color_change">Farbe des Labels ändern</string>
     <string name="note_open">Öffnen</string>
