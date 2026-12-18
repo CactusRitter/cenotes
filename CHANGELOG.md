@@ -5,7 +5,7 @@ Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.
 ## Sin publicar
 - La tarjeta de bienvenida (cuando no hay notas) tiene el mismo tamaño y forma que la de Celander; viene de CeKit.
 - Por dentro: la fila de las casillas al restaurar una copia sale de CeKit (mismo aspecto).
-- Por dentro: la pantalla de copia de seguridad (botones, diálogos, mensajes) sale de CeKit. Al girar la pantalla con el diálogo de copia abierto se cierra (antes se conservaba); no se pierde ningún dato.
+- Por dentro: la pantalla de copia de seguridad (botones, diálogos, mensajes) sale de CeKit.
 
 ## 2.4.5 — 2026-12-18
 - Por dentro: la columna movible de Ajustes y el centrado de tableta vienen ahora de CeKit, el mismo código en todas las apps Ce.
