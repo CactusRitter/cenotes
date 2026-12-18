@@ -123,6 +123,7 @@ import com.ce.kit.ui.glass.selectedOutline
 import com.ce.kit.ui.glass.GlassKind
 import com.ce.kit.ui.glass.GlassPill
 import com.ce.kit.ui.glass.PillIcon
+import com.ce.kit.ui.glass.SlidingPill
 import com.ce.kit.ui.glass.glass
 import com.ce.kit.ui.glass.glassSpring
 import com.ce.kit.ui.glass.onBackdrop
@@ -991,10 +992,9 @@ private fun EmptyText(text: String) {
 }
 
 /**
- * Bottom pill with the grid / list switch and the "Fijadas" filter. The highlight behind the grid
- * and list icons is one capsule that springs between them, and when a finger slides across the pill
- * the capsule follows the finger (clamped to the two icons) and settles on release, like Celandar's
- * view pill. The view changes as soon as the finger crosses the middle.
+ * Bottom pill with the grid / list switch and the "Fijadas" filter. The switch is the kit's SlidingPill (the same as
+ * Celander's view pill): one highlight that springs between the two icons and follows a finger sliding across them,
+ * choosing the view as soon as it is over it. The star is outside the slide: it is a filter, not a view.
  */
 @Composable
 private fun LayoutPill(
@@ -1005,77 +1005,32 @@ private fun LayoutPill(
     hazeState: HazeState,
     modifier: Modifier = Modifier,
 ) {
-    val haptics = LocalHapticFeedback.current
-    val density = LocalDensity.current
-    val scope = rememberCoroutineScope()
-    val slot = with(density) { 52.dp.toPx() } // width of one icon
-    val edge = with(density) { 8.dp.toPx() } // pill padding + spacer before the first icon
-    val currentLayout by rememberUpdatedState(layout)
-    val changeLayout by rememberUpdatedState(onLayoutChange)
-    fun slotX(l: NoteLayout) = if (l == NoteLayout.LIST) slot else 0f
-
-    val indicator = remember { androidx.compose.animation.core.Animatable(slotX(layout)) }
-    var dragging by remember { mutableStateOf(false) }
-    LaunchedEffect(layout, dragging) {
-        if (!dragging) indicator.animateTo(slotX(layout), glassSpring())
-    }
-
-    GlassPill(
-        modifier.pointerInput(Unit) {
-            detectHorizontalDragGestures(
-                onDragStart = { dragging = true },
-                onDragEnd = { dragging = false },
-                onDragCancel = { dragging = false },
-            ) { change, _ ->
-                val local = change.position.x - edge // finger position measured from the first icon
-                scope.launch { indicator.snapTo((local - slot / 2).coerceIn(0f, slot)) }
-                val target = when {
-                    local < slot -> NoteLayout.GRID
-                    local < slot * 2.25f -> NoteLayout.LIST
-                    else -> null // over the star: it is a filter, not a view
-                }
-                if (target != null && target != currentLayout) {
-                    changeLayout(target)
-                    haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
-                }
-            }
-        },
-        hazeState = hazeState,
-    ) {
-        Spacer(Modifier.width(4.dp))
-        Box(Modifier.height(48.dp)) {
+    SlidingPill(
+        items = NoteLayout.entries.toList(), selected = layout, onSelect = onLayoutChange,
+        modifier = modifier, hazeState = hazeState, contentPadding = 8.dp,
+        trailing = {
             Box(
                 Modifier
-                    .offset { androidx.compose.ui.unit.IntOffset(indicator.value.toInt(), 0) }
-                    .size(width = 52.dp, height = 48.dp)
-                    .clip(LocalSkin.current.shape(CircleShape))
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .padding(horizontal = 6.dp)
+                    .size(width = 1.dp, height = 32.dp)
+                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)),
             )
-            Row {
-                PillIcon(
-                    GridViewIcon, stringResource(R.string.layout_grid),
-                    onClick = { onLayoutChange(NoteLayout.GRID) },
-                    selected = layout == NoteLayout.GRID, showBackground = false,
-                )
-                PillIcon(
-                    ViewAgendaIcon, stringResource(R.string.layout_list),
-                    onClick = { onLayoutChange(NoteLayout.LIST) },
-                    selected = layout == NoteLayout.LIST, showBackground = false,
-                )
-            }
-        }
-        Box(
-            Modifier
-                .padding(horizontal = 6.dp)
-                .size(width = 1.dp, height = 32.dp)
-                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)),
-        )
+            PillIcon(
+                Icons.Filled.Star, stringResource(R.string.pinned_tab),
+                onClick = onTogglePinned,
+                selected = pinnedOnly,
+            )
+        },
+    ) { item, state, track ->
         PillIcon(
-            Icons.Filled.Star, stringResource(R.string.pinned_tab),
-            onClick = onTogglePinned,
-            selected = pinnedOnly,
+            if (item == NoteLayout.GRID) GridViewIcon else ViewAgendaIcon,
+            stringResource(if (item == NoteLayout.GRID) R.string.layout_grid else R.string.layout_list),
+            onClick = { onLayoutChange(item) },
+            // During a slide the icon that is lit is the one under the finger.
+            selected = if (state.dragging) state.hovered else state.selected,
+            showBackground = false,
+            modifier = track,
         )
-        Spacer(Modifier.width(4.dp))
     }
 }
 
