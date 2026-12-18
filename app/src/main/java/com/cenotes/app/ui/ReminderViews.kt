@@ -139,7 +139,7 @@ fun ReminderDialog(
             ReminderRow(stringResource(R.string.reminder_pick)) { pickingOwn = true }
             if (current.at != null) ReminderRow(stringResource(R.string.reminder_remove), danger = true) { onSet(current.copy(at = null, repeat = Repeat.NONE)) }
             // At a place instead of (or as well as) a time: on arriving at the supermarket, on leaving home…
-            ReminderRow(stringResource(R.string.place_row), icon = com.cenotes.app.ui.theme.PlaceIcon) { pickingPlace = true }
+            ReminderRow(stringResource(R.string.place_row), icon = com.ce.kit.ui.PlaceIcon) { pickingPlace = true }
         }
     }
 }

@@ -38,7 +38,7 @@ import com.ce.kit.ui.glass.popIn
 import com.cenotes.app.ui.markdown.ImageRegex
 import com.cenotes.app.ui.markdown.imageNames
 import com.cenotes.app.ui.markdown.markdownToShareText
-import com.cenotes.app.ui.theme.OpenInNewIcon
+import com.ce.kit.ui.OpenInNewIcon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

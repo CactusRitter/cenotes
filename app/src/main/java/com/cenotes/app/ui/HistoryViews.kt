@@ -40,7 +40,7 @@ import com.ce.kit.ui.glass.glass
 import com.ce.kit.ui.glass.popIn
 import com.cenotes.app.ui.markdown.MarkdownPreview
 import com.cenotes.app.ui.markdown.markdownToPlainText
-import com.cenotes.app.ui.theme.HistoryIcon
+import com.ce.kit.ui.HistoryIcon
 import com.ce.kit.ui.theme.LocalSkin
 
 /**

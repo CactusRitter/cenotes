@@ -56,7 +56,7 @@ import com.ce.kit.ui.glass.glass
 import com.ce.kit.ui.glass.glassSpring
 import com.ce.kit.ui.glass.onBackdrop
 import com.ce.kit.ui.glass.softBounceSpring
-import com.cenotes.app.ui.theme.NotesIcon
+import com.ce.kit.ui.NotesIcon
 import kotlinx.coroutines.launch
 
 // Tablets and open foldables, the same way as in Cemail (ui/mail/MailApp.kt): the list and the open note side by side,

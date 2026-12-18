@@ -10,7 +10,7 @@ import com.ce.kit.ui.settings.SettingsCard
 import com.ce.kit.ui.settings.SwitchRow
 import com.ce.kit.ui.settings.IconBubble
 import com.ce.kit.ui.settings.BigRow
-import com.cenotes.app.ui.theme.NotesIcon
+import com.ce.kit.ui.NotesIcon
 import com.cenotes.app.data.NoteSort
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -91,12 +91,12 @@ import com.ce.kit.ui.glass.onBackdrop
 import com.ce.kit.ui.glass.pressScale
 import com.ce.kit.ui.glass.softBounceSpring
 import com.ce.kit.ui.theme.Accent
-import com.cenotes.app.ui.theme.BackupIcon
-import com.cenotes.app.ui.theme.DownloadIcon
-import com.cenotes.app.ui.theme.LabelIcon
+import com.ce.kit.ui.BackupIcon
+import com.ce.kit.ui.DownloadIcon
+import com.ce.kit.ui.LabelIcon
 import com.ce.kit.ui.theme.LocalGlass
 import androidx.compose.foundation.selection.toggleable
-import com.cenotes.app.ui.theme.PaletteIcon
+import com.ce.kit.ui.PaletteIcon
 import com.ce.kit.ui.theme.Skin
 import com.ce.kit.ui.theme.ThemeMode
 import com.ce.kit.ui.theme.ThemeStyle
