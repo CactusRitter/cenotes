@@ -3,6 +3,8 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.z.apk`, sin reemplazar la anterior) y, desde la 0.11.0, también como *release* de GitHub (`vx.y.z`, con el APK), que es de donde la app avisa de versiones nuevas. Lo que ve el usuario en Ajustes → Actualizaciones está en `app/src/main/res/raw*/changelog.txt` (inglés, español y alemán).
 
 ## Sin publicar
+
+## 3.0.0 — 2026-12-18
 - La tarjeta de bienvenida (cuando no hay notas) tiene el mismo tamaño y forma que la de Celander; viene de CeKit.
 - Por dentro: la fila de las casillas al restaurar una copia sale de CeKit (mismo aspecto).
 - Por dentro: la pantalla de copia de seguridad (botones, diálogos, mensajes) sale de CeKit.

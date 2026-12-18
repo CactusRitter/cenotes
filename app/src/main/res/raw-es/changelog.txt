@@ -1,3 +1,7 @@
+## 3.0.0
+- Cenotes comparte ahora su base con Cemail, Celander y Cehome (CeKit): los menús, los ajustes y la tarjeta de bienvenida se ven y funcionan igual en las cuatro apps.
+- Copia de seguridad: la pantalla (botones, diálogos, mensajes) es la común. Los diálogos y las casillas marcadas ya sobreviven al girar la pantalla.
+
 ## 2.4.5
 - Por dentro: la columna movible de Ajustes y el centrado de tableta vienen ahora de CeKit, el mismo código en todas las apps Ce.
 - El menú (☰) ya no se abre deslizando desde el borde: solo con su botón, igual en todas las apps Ce. Deslizar sí lo cierra.
