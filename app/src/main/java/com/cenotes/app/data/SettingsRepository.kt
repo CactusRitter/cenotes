@@ -82,12 +82,12 @@ class SettingsRepository(context: Context) {
             sort = enumPref(KEY_SORT, NoteSort.EDITED),
             checkedToBottom = prefs.getBoolean(KEY_CHECKED_BOTTOM, true),
             listOnRight = prefs.getBoolean(KEY_LIST_RIGHT, false),
-            settingsDock = prefs.getInt(KEY_SETTINGS_DOCK, 0).coerceIn(-1, 1),
+            settingsDock = c.settingsDock,
         )
     }
 
     fun setSettingsDock(value: Int) {
-        prefs.edit().putInt(KEY_SETTINGS_DOCK, value.coerceIn(-1, 1)).apply()
+        prefs.edit().putInt(com.ce.kit.settings.CommonKeys().settingsDock, value.coerceIn(-1, 1)).apply()
         _state.value = _state.value.copy(settingsDock = value.coerceIn(-1, 1))
     }
 
@@ -210,6 +210,5 @@ class SettingsRepository(context: Context) {
         const val KEY_SORT = "sort"
         const val KEY_CHECKED_BOTTOM = "checked_to_bottom"
         const val KEY_LIST_RIGHT = "list_on_right"
-        const val KEY_SETTINGS_DOCK = "settings_dock"
     }
 }
