@@ -212,7 +212,7 @@ class MainActivity : FragmentActivity() {
                     ) {
                         when {
                             target.startsWith("note:") -> com.cenotes.app.ui.Centered { editorFor(target) }
-                            target == "settings" -> com.cenotes.app.ui.Dockable(settings.settingsDock, repo::setSettingsDock) {
+                            target == "settings" -> CompositionLocalProvider(com.cenotes.app.ui.LocalSharedBackdrop provides true) {
                                 SettingsScreen(
                                     settings = settings,
                                     repo = repo,

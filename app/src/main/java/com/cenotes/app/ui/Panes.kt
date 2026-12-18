@@ -128,9 +128,3 @@ fun TwoPane(list: @Composable () -> Unit, openKey: String?, note: @Composable (S
         }
     }
 }
-
-/** Settings on a wide screen: CeKit's [com.ce.kit.ui.Dockable], always on the background shared by every screen. */
-@Composable
-fun Dockable(dock: Int, onDock: (Int) -> Unit, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalSharedBackdrop provides true) { com.ce.kit.ui.Dockable(dock, onDock, content) }
-}

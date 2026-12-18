@@ -138,7 +138,6 @@ fun SettingsScreen(
 ) {
     var route by rememberSaveable { mutableStateOf(SettingsRoute.MAIN) }
     val goBack = { SettingsRoute.parent(route)?.let { route = it } ?: onBack() }
-    BackHandler(onBack = goBack)
     // The dialogs of the pages live here, not in the scrolling page: a GlassDialog fills the box it is drawn in.
     val colorEditor = rememberColorEditorState()
     val backupUi = rememberBackupUi(backup, onNotesImported, onAccentChanged)
@@ -153,62 +152,25 @@ fun SettingsScreen(
         else -> stringResource(R.string.settings)
     }
 
-    ScreenBackground {
-      Box(Modifier.fillMaxSize()) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            GlassPill(Modifier.padding(horizontal = 12.dp).fillMaxWidth()) {
-                PillIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), goBack)
-                Text(
-                    title,
-                    Modifier.weight(1f).padding(horizontal = 8.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = onBackdrop(MaterialTheme.colorScheme.onSurface),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            // Going deeper grows the new screen in from a little smaller; going back does the opposite.
-            AnimatedContent(
-                targetState = route,
-                modifier = Modifier.weight(1f),
-                transitionSpec = {
-                    if (SettingsRoute.depth(targetState) >= SettingsRoute.depth(initialState)) {
-                        (fadeIn(glassSpring()) + scaleIn(softBounceSpring(), initialScale = 0.94f)) togetherWith
-                            (fadeOut(tween(120)) + scaleOut(glassSpring(), targetScale = 1.03f))
-                    } else {
-                        (fadeIn(glassSpring()) + scaleIn(softBounceSpring(), initialScale = 1.04f)) togetherWith
-                            (fadeOut(tween(120)) + scaleOut(glassSpring(), targetScale = 0.94f))
-                    }.using(SizeTransform(clip = false))
-                },
-                label = "settingsPage",
-            ) { target ->
-                Column(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                        // The side padding goes inside the scroll area: the cards' shadows spill into it instead of being cut at the edge.
-                        .padding(start = 12.dp, end = 12.dp, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    when (target) {
-                        SettingsRoute.MAIN -> MainPage(settings) { route = it }
-                        SettingsRoute.APPEARANCE -> AppearancePage(settings, repo, onAccentChanged)
-                        SettingsRoute.NOTES -> NotesPage(settings, repo)
-                        SettingsRoute.LABEL_COLORS -> LabelColorsPage(settings, colorEditor)
-                        SettingsRoute.BACKUP -> BackupPage(backupUi)
-                        SettingsRoute.UPDATES -> com.ce.kit.ui.update.UpdatesPage(settings.checkUpdates, repo::setCheckUpdates, rememberChangelog())
-                        SettingsRoute.DIAGNOSTICS -> com.ce.kit.ui.update.DiagnosticsPage()
-                    }
-                }
-            }
+    // The frame (pill, page transition, scroll, dock on wide screens) is the kit's, the same in every Ce app.
+    com.ce.kit.ui.settings.SettingsShell(
+        route = route, title = title, depth = SettingsRoute::depth, onBack = goBack,
+        dock = settings.settingsDock, onDock = repo::setSettingsDock,
+        background = false, // the one glass background is drawn behind every screen (LocalSharedBackdrop)
+        overlay = {
+            ColorEditorDialogs(colorEditor, onAdd = onAddColor, onEdit = onEditColor, onDelete = onDeleteColor)
+            backupUi.dialogs()
+        },
+    ) { target ->
+        when (target) {
+            SettingsRoute.MAIN -> MainPage(settings) { route = it }
+            SettingsRoute.APPEARANCE -> AppearancePage(settings, repo, onAccentChanged)
+            SettingsRoute.NOTES -> NotesPage(settings, repo)
+            SettingsRoute.LABEL_COLORS -> LabelColorsPage(settings, colorEditor)
+            SettingsRoute.BACKUP -> BackupPage(backupUi)
+            SettingsRoute.UPDATES -> com.ce.kit.ui.update.UpdatesPage(settings.checkUpdates, repo::setCheckUpdates, com.ce.kit.ui.settings.rememberRawText(R.raw.changelog))
+            SettingsRoute.DIAGNOSTICS -> com.ce.kit.ui.update.DiagnosticsPage()
         }
-        ColorEditorDialogs(colorEditor, onAdd = onAddColor, onEdit = onEditColor, onDelete = onDeleteColor)
-        backupUi.dialogs()
-      }
     }
 }
 
@@ -516,11 +478,4 @@ private fun NotesPage(settings: AppSettings, repo: SettingsRepository) {
         }
     }
     SwitchRow(R.string.checked_bottom_title, R.string.checked_bottom_body, settings.checkedToBottom, repo::setCheckedToBottom)
-}
-
-/** The bundled release notes (res/raw/changelog), read once. */
-@Composable
-private fun rememberChangelog(): String {
-    val context = LocalContext.current
-    return remember { context.resources.openRawResource(R.raw.changelog).bufferedReader().use { it.readText() } }
 }
