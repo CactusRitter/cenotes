@@ -4,6 +4,7 @@ Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.
 
 ## Sin publicar
 - La píldora de vista (cuadrícula/lista) sale ahora de CeKit y se desliza como la de Celander: el arrastre solo empieza sobre los dos iconos (no sobre la estrella) y el icono se ilumina según pasa el dedo.
+- Ajustes: la lista principal sigue el mismo orden en todas las apps (Apariencia, Copia de seguridad, lo propio de la app, Actualizaciones y, al final, Diagnóstico). Solo cambia el orden, no los textos.
 
 ## 3.0.0 — 2026-12-18
 - La tarjeta de bienvenida (cuando no hay notas) tiene el mismo tamaño y forma que la de Celander; viene de CeKit.
