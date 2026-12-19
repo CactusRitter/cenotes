@@ -9,11 +9,7 @@ Léelo junto a `CLAUDE.md`; inventario de funciones en `docs/FUNCIONES.md`. El t
 - APKs en `G:\Mi unidad\Ce Apps\Cenotes\` (no borrar ninguno). Firma: `keystore/cenotes-release.jks` (fuera de git).
 - Experimento de Drive (sincronización cifrada en `appDataFolder`): archivado en la etiqueta `archivo/experimento-drive`; detalle en `docs/EXPERIMENTO-DRIVE.md`. Solo se retoma si Ce lo ordena.
 
-## A confirmar con César (venían del traspaso viejo; no hay constancia de que se cerraran)
-- Aviso de lugar al llegar de verdad (R8, S26: el registro funcionaba).
-- Actualizar desde la propia app en el OPPO y restaurar una copia real en sus dispositivos.
-- Probar en tableta la unificación con CeKit (2.1.x–3.x).
-
+- Pendientes de pruebas: no hay ninguno vigente (César, 2026-12-19: lo antiguo ya está resuelto). El historial anterior está en docs/archivo/.
 ## Decisiones de César que siguen valiendo
 - Publicar por lotes; fallo grave al momento. Sin compatibilidad hacia atrás, pero nunca perder datos.
 - Textos en en/es/de a la vez (alemán con «du»). Responder en español. Logins de Google los hace César.
