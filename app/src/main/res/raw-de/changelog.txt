@@ -1,3 +1,6 @@
+## 3.1.1
+- Der Update-Hinweis nennt jetzt die App selbst statt „Cenotes“.
+
 ## 3.1.0
 - Die Ansichts-Pille (Raster/Liste) ist jetzt die gemeinsame Gleit-Pille: Zieh entlang und die Kapsel folgt deinem Finger; das Ziehen beginnt auf den beiden Ansichts-Symbolen, nicht auf dem Stern.
 - Einstellungen: Die Hauptliste hat in jeder App dieselbe Reihenfolge (Darstellung, Datensicherung, die eigenen Punkte der App, Updates und zuletzt Diagnose).

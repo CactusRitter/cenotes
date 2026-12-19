@@ -1,3 +1,6 @@
+## 3.1.1
+- El aviso de actualización pone el nombre de la propia app en vez de «Cenotes».
+
 ## 3.1.0
 - La píldora de vista (cuadrícula/lista) es ahora la píldora deslizante común: arrastra a lo largo y la cápsula sigue al dedo; el arrastre empieza en los dos iconos de vista, no en la estrella.
 - Ajustes: la lista principal tiene el mismo orden en todas las apps (Apariencia, Copia de seguridad, lo propio de la app, Actualizaciones y, al final, Diagnóstico).

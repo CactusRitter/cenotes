@@ -1,3 +1,6 @@
+## 3.1.1
+- The update notice now uses the app's own name instead of "Cenotes".
+
 ## 3.1.0
 - The view pill (grid/list) is now the shared sliding pill: drag along it and the capsule follows your finger; the drag starts on the two view icons, not on the star.
 - Settings: the main list has the same order in every app (Appearance, Backup, the app's own rows, Updates and, last, Diagnostics).
