@@ -3,6 +3,8 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.z.apk`, sin reemplazar la anterior) y, desde la 0.11.0, también como *release* de GitHub (`vx.y.z`, con el APK), que es de donde la app avisa de versiones nuevas. Lo que ve el usuario en Ajustes → Actualizaciones está en `app/src/main/res/raw*/changelog.txt` (inglés, español y alemán).
 
 ## Sin publicar
+
+## 3.1.0 — 2026-12-19
 - La píldora de vista (cuadrícula/lista) sale ahora de CeKit y se desliza como la de Celander: el arrastre solo empieza sobre los dos iconos (no sobre la estrella) y el icono se ilumina según pasa el dedo.
 - Ajustes: la lista principal sigue el mismo orden en todas las apps (Apariencia, Copia de seguridad, lo propio de la app, Actualizaciones y, al final, Diagnóstico). Solo cambia el orden, no los textos.
 

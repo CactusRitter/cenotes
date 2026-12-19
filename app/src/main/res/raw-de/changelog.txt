@@ -1,3 +1,7 @@
+## 3.1.0
+- Die Ansichts-Pille (Raster/Liste) ist jetzt die gemeinsame Gleit-Pille: Zieh entlang und die Kapsel folgt deinem Finger; das Ziehen beginnt auf den beiden Ansichts-Symbolen, nicht auf dem Stern.
+- Einstellungen: Die Hauptliste hat in jeder App dieselbe Reihenfolge (Darstellung, Datensicherung, die eigenen Punkte der App, Updates und zuletzt Diagnose).
+
 ## 3.0.0
 - Cenotes teilt jetzt seine Basis mit Cemail, Celander und Cehome (CeKit): Menüs, Einstellungen und die Willkommenskarte sehen in allen vier Apps gleich aus und funktionieren gleich.
 - Datensicherung: Der Bildschirm (Schaltflächen, Dialoge, Meldungen) ist der gemeinsame. Die Dialoge und die angekreuzten Felder bleiben beim Drehen des Bildschirms erhalten.

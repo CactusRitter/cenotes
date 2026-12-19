@@ -1,3 +1,7 @@
+## 3.1.0
+- The view pill (grid/list) is now the shared sliding pill: drag along it and the capsule follows your finger; the drag starts on the two view icons, not on the star.
+- Settings: the main list has the same order in every app (Appearance, Backup, the app's own rows, Updates and, last, Diagnostics).
+
 ## 3.0.0
 - Cenotes now shares its base with Cemail, Celander and Cehome (CeKit): menus, settings and the welcome card look and work the same in all four apps.
 - Backup: the screen (buttons, dialogs, messages) is the common one. The dialogs and the ticked boxes now survive rotating the screen.
