@@ -11,7 +11,7 @@ Rutas relativas a `app/src/main/java/com/cenotes/app/`. Lo compartido: `CeKit/do
 - Exportar PDF, Markdown o texto (ui/Export.kt); compartir; recibir texto o imágenes como nota nueva (LaunchAction.kt)
 
 ## Recordatorios
-- Fecha, hora y repetición con alarma exacta (notify/Reminders.kt); por lugar, al llegar o salir (notify/Places.kt)
+- Fecha, hora y repetición con alarma exacta (notify/Reminders.kt); por lugar, al llegar o salir (notify/Places.kt sobre `places` de CeKit)
 - Posponer y acciones desde la notificación
 
 ## Accesos

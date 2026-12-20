@@ -1,5 +1,9 @@
 package com.cenotes.app.ui
 
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import com.ce.kit.places.PlaceDialog
+import com.ce.kit.places.NamedPlace
 import com.ce.kit.ui.CeRadius
 import com.ce.kit.ui.DateTimeDialog
 import com.ce.kit.ui.settings.ChoiceChip
@@ -91,14 +95,21 @@ fun ReminderDialog(
     var pickingOwn by remember { mutableStateOf(false) }
     var pickingPlace by remember { mutableStateOf(false) }
     if (pickingPlace) {
+        val scope = rememberCoroutineScope()
+        val saved = places.map { NamedPlace(it.name, it.latitude, it.longitude, it.id) }
         PlaceDialog(
-            placeId = current.placeId,
+            current = saved.firstOrNull { it.id == current.placeId },
             leave = current.placeLeave,
-            places = places,
-            onSave = onSavePlace,
-            onDelete = onDeletePlace,
-            onSet = { id, leave -> onSet(current.copy(placeId = id, placeLeave = leave)) },
+            places = saved,
+            // A new place is kept under its name, to use again.
+            onSet = { place, leave ->
+                scope.launch {
+                    val id = place?.let { it.id ?: onSavePlace(it.name, it.latitude, it.longitude) }
+                    onSet(current.copy(placeId = id, placeLeave = leave))
+                }
+            },
             onDismiss = { pickingPlace = false },
+            onDelete = { place -> place.id?.let(onDeletePlace) },
         )
         return
     }

@@ -49,9 +49,6 @@ data class Place(
     val longitude: Double,
 )
 
-/** How near a place counts as being there, in metres (Android's geofences work well from about 100 m). */
-const val PlaceRadius = 150f
-
 /** Days a note stays in the Trash before it is deleted for good (like Google Keep). */
 const val TrashDays = 7
 

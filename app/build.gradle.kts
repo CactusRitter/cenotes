@@ -90,6 +90,6 @@ dependencies {
     implementation(libs.glance.appwidget)
     implementation(libs.androidx.biometric)
     implementation(libs.mlkit.text.recognition)
-    implementation(libs.play.services.location)
+    implementation(kitLibs.play.services.location)
     debugImplementation(libs.androidx.ui.tooling)
 }

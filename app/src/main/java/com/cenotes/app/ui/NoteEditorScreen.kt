@@ -1,5 +1,6 @@
 package com.cenotes.app.ui
 
+import com.ce.kit.places.PlaceChip
 import com.ce.kit.ui.CeLeaving
 import com.ce.kit.ui.CeRadius
 import com.ce.kit.ui.fadingSides
