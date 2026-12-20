@@ -1,3 +1,6 @@
+## 3.2.2
+- Reminders at a place: if the location is turned off on your device, Cenotes now tells you instead of staying silent.
+
 ## 3.2.1
 - The messages at the bottom are smaller and no longer cover the buttons.
 - Settings: “Backup” is now at the end, just before “Diagnostics”, and the first card no longer looks cut off at the top.

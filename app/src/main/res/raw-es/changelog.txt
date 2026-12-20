@@ -1,3 +1,6 @@
+## 3.2.2
+- Recordatorios en un lugar: si la ubicación está apagada en tu dispositivo, Cenotes te lo dice en vez de quedarse callado.
+
 ## 3.2.1
 - Los avisos de abajo son más pequeños y ya no tapan los botones.
 - Ajustes: «Copia de seguridad» está ahora al final, justo antes de «Diagnóstico», y la primera tarjeta ya no se ve cortada por arriba.

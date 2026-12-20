@@ -1,3 +1,6 @@
+## 3.2.2
+- Erinnerungen an einem Ort: Wenn der Standort auf deinem Gerät ausgeschaltet ist, sagt dir Cenotes das jetzt, statt still zu bleiben.
+
 ## 3.2.1
 - Die Hinweise unten sind kleiner und verdecken die Knöpfe nicht mehr.
 - Einstellungen: „Sicherung“ steht jetzt am Ende, direkt vor „Diagnose“, und die erste Karte wirkt oben nicht mehr abgeschnitten.
