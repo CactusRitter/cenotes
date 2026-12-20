@@ -1,3 +1,7 @@
+## 3.2.1
+- The messages at the bottom are smaller and no longer cover the buttons.
+- Settings: “Backup” is now at the end, just before “Diagnostics”, and the first card no longer looks cut off at the top.
+
 ## 3.2.0
 - Smooth animations where things used to appear at once: searching, selecting, section titles and windows.
 - Search turns the header into the search field, as in the other apps.
