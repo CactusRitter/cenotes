@@ -1,5 +1,6 @@
 ﻿package com.cenotes.app.ui
 
+import com.ce.kit.ui.CeLeaving
 import com.ce.kit.ui.CeRadius
 import com.ce.kit.ui.theme.LocalSkin
 import androidx.compose.foundation.background
@@ -285,7 +286,7 @@ fun ManageLabelsDialog(
         }
     }
     // Look the label up again so the dialog shows the colour as soon as it changes.
-    labels.firstOrNull { it.id == colorFor?.id }?.let { label ->
+    CeLeaving(colorFor?.id) { id -> labels.firstOrNull { it.id == id }?.let { label ->
         LabelColorDialog(
             label = label,
             customColors = customColors,
@@ -295,8 +296,8 @@ fun ManageLabelsDialog(
             onDeleteColor = onDeleteColor,
             onDismiss = { colorFor = null },
         )
-    }
-    confirmDelete?.let { label ->
+    } }
+    CeLeaving(confirmDelete) { label ->
         GlassDialog(
             visible = true,
             title = stringResource(R.string.label_delete_title, label.name),

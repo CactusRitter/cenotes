@@ -1,5 +1,6 @@
 ﻿package com.cenotes.app.ui
 
+import com.ce.kit.ui.CeLeaving
 import com.ce.kit.ui.CeRadius
 import com.ce.kit.ui.AccentButton
 import com.ce.kit.ui.SoftButton
@@ -462,7 +463,8 @@ fun NotesListScreen(
                     .statusBarsPadding()
                     .padding(horizontal = 16.dp),
             ) {
-                if (selecting) {
+                // Selecting, searching and the normal header swap with a little pop, as in Cemail.
+                androidx.compose.runtime.key(if (selecting) 0 else if (searchOpen) 1 else 2) { Box(Modifier.popIn(initialScale = 0.92f)) { if (selecting) {
                     SelectionBar(
                         count = selected.size,
                         archiveSection = section == Section.Archive,
@@ -492,7 +494,7 @@ fun NotesListScreen(
                         // Like Cemail: a round search button opposite the menu one (new note is the button at the bottom).
                         end = { GlassIconButton(Icons.Filled.Search, stringResource(R.string.search), { searchOpen = true }, hazeState = hazeState) },
                     )
-                }
+                } } }
             }
 
             // Bottom glass pill: layout and the "Fijadas" filter. The highlight slides under the
@@ -510,11 +512,17 @@ fun NotesListScreen(
             )
 
             // New note: the same floating button as Cemail's "write" (60 dp, accent glass, bottom corner).
-            if (!selecting && section != Section.Trash) {
+            // It pops in by itself; selecting or the Trash takes it away shrinking.
+            val fabMotion = com.ce.kit.ui.LocalMotion.current
+            androidx.compose.animation.AnimatedVisibility(
+                !selecting && section != Section.Trash,
+                // Bottom right, or bottom left when the list is on the right (tablets).
+                Modifier.align(com.ce.kit.ui.glass.floatingCorner()),
+                enter = androidx.compose.animation.EnterTransition.None,
+                exit = androidx.compose.animation.fadeOut(fabMotion.exit()) + androidx.compose.animation.scaleOut(fabMotion.exit(), 0.6f),
+            ) {
                 Box(
                     Modifier
-                        // Bottom right, or bottom left when the list is on the right (tablets).
-                        .align(com.ce.kit.ui.glass.floatingCorner())
                         .navigationBarsPadding()
                         .padding(16.dp)
                         .popIn(delayMillis = 220, initialScale = 0.3f)
@@ -545,16 +553,18 @@ fun NotesListScreen(
     }
     }
 
-    if (bulkColor) {
+    CeLeaving(Unit.takeIf { bulkColor }) {
         // The colour the selected notes share, if they all have the same one (otherwise nothing is ticked).
         val shared = notes.orEmpty().filter { it.note.id in selected }.map { it.note.color }.distinct().singleOrNull() ?: -1
         NoteColorDialog(shared, onPick = viewModel::setColorOnSelected, onDismiss = { bulkColor = false })
     }
-    confirmForever?.let { target ->
+    CeLeaving(confirmForever) { target ->
+        // How many were chosen when it opened: deleting them empties the selection while the dialog leaves.
+        val count = remember { selected.size }
         GlassDialog(
             visible = true,
             title = if (target == ForeverTarget.All) stringResource(R.string.empty_trash_title)
-            else pluralStringResource(R.plurals.delete_forever_title, selected.size, selected.size),
+            else pluralStringResource(R.plurals.delete_forever_title, count, count),
             message = stringResource(R.string.delete_forever_text),
             confirmLabel = stringResource(R.string.delete_forever),
             onConfirm = {
@@ -565,7 +575,7 @@ fun NotesListScreen(
             destructive = true,
         )
     }
-    if (bulkLabels) {
+    CeLeaving(Unit.takeIf { bulkLabels }) {
         val items = notes.orEmpty()
         BulkLabelDialog(
             labels = labels,
@@ -576,7 +586,7 @@ fun NotesListScreen(
             onDismiss = { bulkLabels = false },
         )
     }
-    if (manageLabels) {
+    CeLeaving(Unit.takeIf { manageLabels }) {
         ManageLabelsDialog(
             labels = labels,
             onCreate = { viewModel.createLabel(it) },

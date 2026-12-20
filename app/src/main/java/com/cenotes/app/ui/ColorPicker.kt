@@ -1,5 +1,6 @@
 package com.cenotes.app.ui
 
+import com.ce.kit.ui.CeLeaving
 import com.ce.kit.ui.CeRadius
 import com.ce.kit.ui.theme.LocalSkin
 import com.ce.kit.ui.SoftButton
@@ -147,7 +148,7 @@ fun ColorEditorDialogs(
     onEdit: (old: Int, new: Int) -> Unit,
     onDelete: (Int) -> Unit,
 ) {
-    if (editor.adding) {
+    CeLeaving(Unit.takeIf { editor.adding }) {
         ColorEditorDialog(
             initial = null,
             onSave = { onAdd(it) },
@@ -155,7 +156,7 @@ fun ColorEditorDialogs(
             onDismiss = { editor.adding = false },
         )
     }
-    editor.editing?.let { old ->
+    CeLeaving(editor.editing) { old ->
         ColorEditorDialog(
             initial = old,
             onSave = { onEdit(old, it) },

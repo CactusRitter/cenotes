@@ -1,5 +1,6 @@
 package com.cenotes.app.ui
 
+import com.ce.kit.ui.CeLeaving
 import com.ce.kit.ui.CeRadius
 import com.ce.kit.ui.fadingSides
 import com.ce.kit.ui.SoftButton
@@ -566,7 +567,7 @@ fun NoteEditorScreen(
 
     viewing?.let { ImageViewer(it) { viewing = null } }
 
-    if (pickingLabels) {
+    CeLeaving(Unit.takeIf { pickingLabels }) {
         LabelPickerDialog(
             labels = allLabels,
             selected = labelIds.toSet(),
@@ -576,7 +577,7 @@ fun NoteEditorScreen(
         )
     }
 
-    linkTarget?.let { (id, selection) ->
+    CeLeaving(linkTarget) { (id, selection) ->
         val block = editor.blocks.firstOrNull { it.id == id }
         val selected = block?.value?.text?.let {
             val s = minOf(selection.start, selection.end).coerceIn(0, it.length)
@@ -593,7 +594,7 @@ fun NoteEditorScreen(
         )
     }
 
-    if (pickingColor) {
+    CeLeaving(Unit.takeIf { pickingColor }) {
         NoteColorDialog(color, onPick = { color = it }, onDismiss = { pickingColor = false })
     }
     if (showHistory) {
