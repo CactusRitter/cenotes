@@ -3,6 +3,8 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.z.apk`, sin reemplazar la anterior) y, desde la 0.11.0, también como *release* de GitHub (`vx.y.z`, con el APK), que es de donde la app avisa de versiones nuevas. Lo que ve el usuario en Ajustes → Actualizaciones está en `app/src/main/res/raw*/changelog.txt` (inglés, español y alemán).
 
 ## Sin publicar
+
+## 3.2.0 — 2026-12-20
 - Animaciones en lo que aparecía de golpe: cabecera al buscar o seleccionar, título de sección, botón de nueva nota y diálogos (color, etiquetas, enlace, borrar) al abrirse y cerrarse.
 - Buscar convierte la cabecera en el campo de búsqueda, como en las demás apps; la barra de formato se difumina por donde sigue.
 - Diseño: botones redondos más pequeños y en el mismo sitio en todas las pantallas, Ajustes sin barra y con todas las filas iguales.

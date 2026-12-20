@@ -1,3 +1,8 @@
+## 3.2.0
+- Smooth animations where things used to appear at once: searching, selecting, section titles and windows.
+- Search turns the header into the search field, as in the other apps.
+- Same look in every app: smaller round buttons in the same place on every screen, and Settings with even rows.
+
 ## 3.1.1
 - The update notice now uses the app's own name instead of "Cenotes".
 
