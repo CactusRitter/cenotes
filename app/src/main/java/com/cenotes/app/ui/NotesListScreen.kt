@@ -532,7 +532,7 @@ fun NotesListScreen(
                         .padding(16.dp)
                         .popIn(delayMillis = 220, initialScale = 0.3f)
                         .pressScale(0.88f)
-                        .size(60.dp)
+                        .size(56.dp)
                         .glass(
                             LocalSkin.current.fabCorner?.let { RoundedCornerShape(it) } ?: CircleShape,
                             com.ce.kit.ui.glass.fabKind(), elevation = 10.dp, hazeState = hazeState,

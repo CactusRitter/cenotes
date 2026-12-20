@@ -71,7 +71,7 @@
     <string name="widget_titles_description">Solo los títulos de tus notas</string>
     <string name="widget_empty">Sin notas todavía.\nPulsa + para crear una.</string>
     <string name="backup">Copia de seguridad</string>
-    <string name="backup_summary">Guarda tus notas y tus ajustes en un solo archivo .zip para pasarlos a otro dispositivo</string>
+    <string name="backup_summary">Notas y ajustes en un archivo .zip</string>
     <string name="backup_import">Importar</string>
     <string name="backup_create">Crear copia de seguridad</string>
     <string name="backup_create_title">¿Qué quieres guardar?</string>

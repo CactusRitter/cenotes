@@ -364,7 +364,7 @@ fun NoteEditorScreen(
                 .padding(horizontal = 16.dp),
         ) {
             Row(
-                Modifier.fillMaxWidth().height(72.dp),
+                Modifier.fillMaxWidth().height(com.ce.kit.ui.CeHeaderHeight),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), ::close)

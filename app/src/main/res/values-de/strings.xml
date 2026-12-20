@@ -71,7 +71,7 @@
     <string name="widget_titles_description">Nur die Titel deiner Notizen</string>
     <string name="widget_empty">Noch keine Notizen.\nTippe auf +, um eine zu erstellen.</string>
     <string name="backup">Sicherung</string>
-    <string name="backup_summary">Speichere deine Notizen und Einstellungen in einer .zip-Datei, um sie auf ein anderes Gerät zu übertragen</string>
+    <string name="backup_summary">Notizen und Einstellungen als .zip</string>
     <string name="backup_import">Importieren</string>
     <string name="backup_create">Sicherung erstellen</string>
     <string name="backup_create_title">Was möchtest du sichern?</string>

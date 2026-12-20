@@ -74,7 +74,7 @@
     <string name="widget_titles_description">Just the titles of your notes</string>
     <string name="widget_empty">No notes yet.\nTap + to create one.</string>
     <string name="backup">Backup</string>
-    <string name="backup_summary">Save your notes and settings in one .zip file to move them to another device</string>
+    <string name="backup_summary">Notes and settings in one .zip file</string>
     <string name="backup_import">Import</string>
     <string name="backup_create">Create backup</string>
     <string name="backup_create_title">What do you want to back up?</string>
