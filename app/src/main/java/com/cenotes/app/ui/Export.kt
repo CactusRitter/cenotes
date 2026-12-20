@@ -1,5 +1,6 @@
 package com.cenotes.app.ui
 
+import com.ce.kit.ui.CeRadius
 import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
@@ -58,7 +59,7 @@ fun ExportDialog(onPick: (ExportFormat) -> Unit, onDismiss: () -> Unit) {
             Modifier
                 .popIn(initialScale = 0.75f)
                 .fillMaxWidth()
-                .glass(RoundedCornerShape(28.dp), GlassKind.Menu, elevation = 12.dp)
+                .glass(RoundedCornerShape(CeRadius.card), GlassKind.Menu, elevation = 12.dp)
                 .padding(vertical = 16.dp),
         ) {
             Text(stringResource(R.string.export), Modifier.padding(horizontal = 24.dp, vertical = 8.dp), style = MaterialTheme.typography.titleMedium)

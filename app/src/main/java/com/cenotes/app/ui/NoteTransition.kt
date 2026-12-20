@@ -1,5 +1,6 @@
 package com.cenotes.app.ui
 
+import com.ce.kit.ui.CeRadius
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -34,7 +35,7 @@ fun Modifier.noteSharedBounds(noteId: Long, zIndex: Float = 0f, clipRect: Boolea
     val self = this
     // The same corners as the note cards in this design (square in Retro 98, small in Paper…), so the card does not
     // turn round while it grows or shrinks.
-    val shape = LocalSkin.current.shape(RoundedCornerShape(24.dp))
+    val shape = LocalSkin.current.shape(RoundedCornerShape(CeRadius.panel))
     return with(t.shared) {
         self.sharedBounds(
             sharedContentState = rememberSharedContentState(key = "note-$noteId"),

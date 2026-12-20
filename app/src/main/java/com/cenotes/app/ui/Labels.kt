@@ -1,5 +1,6 @@
 ﻿package com.cenotes.app.ui
 
+import com.ce.kit.ui.CeRadius
 import com.ce.kit.ui.theme.LocalSkin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -120,7 +121,7 @@ private fun LabelRow(label: Label, onClick: () -> Unit, trailing: @Composable ()
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(LocalSkin.current.shape(RoundedCornerShape(14.dp)))
+            .clip(LocalSkin.current.shape(RoundedCornerShape(CeRadius.tile)))
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -254,7 +255,7 @@ fun ManageLabelsDialog(
                         value = name,
                         onValueChange = { name = it },
                         singleLine = true,
-                        shape = LocalSkin.current.shape(RoundedCornerShape(16.dp)),
+                        shape = LocalSkin.current.shape(RoundedCornerShape(CeRadius.tile)),
                         leadingIcon = {
                             Box(
                                 Modifier

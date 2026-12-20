@@ -1,5 +1,6 @@
 package com.cenotes.app.ui
 
+import com.ce.kit.ui.CeRadius
 import com.ce.kit.ui.DateTimeDialog
 import com.ce.kit.ui.settings.ChoiceChip
 import android.text.format.DateUtils
@@ -115,7 +116,7 @@ fun ReminderDialog(
             Modifier
                 .popIn(initialScale = 0.75f)
                 .fillMaxWidth()
-                .glass(RoundedCornerShape(28.dp), GlassKind.Menu, elevation = 12.dp)
+                .glass(RoundedCornerShape(CeRadius.card), GlassKind.Menu, elevation = 12.dp)
                 .padding(vertical = 16.dp),
         ) {
             Text(stringResource(R.string.reminder_title), Modifier.padding(horizontal = 24.dp, vertical = 8.dp), style = MaterialTheme.typography.titleMedium)

@@ -1,5 +1,6 @@
 ﻿package com.cenotes.app.ui
 
+import com.ce.kit.ui.CeRadius
 import com.ce.kit.ui.AccentButton
 import com.ce.kit.ui.SoftButton
 import com.ce.kit.ui.update.UpdateBanner
@@ -160,7 +161,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 
 private val HeaderHeight = com.ce.kit.ui.CeHeaderHeight
-private val SearchHeight = 68.dp
 
 @Composable
 fun NotesListScreen(
@@ -246,6 +246,7 @@ fun NotesListScreen(
 
     val selecting = selected.isNotEmpty()
     BackHandler(enabled = selecting) { viewModel.clearSelection() }
+    BackHandler(enabled = searchOpen && !selecting) { viewModel.setQuery(""); searchOpen = false }
     BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
 
     val undoLabel = stringResource(R.string.undo)
@@ -253,7 +254,7 @@ fun NotesListScreen(
 
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val topPadding = topInset + HeaderHeight + (if (searchOpen) SearchHeight else 0.dp)
+    val topPadding = topInset + HeaderHeight
 
     val sectionTitle = when (val s = section) {
         Section.All -> stringResource(R.string.app_name)
@@ -480,31 +481,17 @@ fun NotesListScreen(
                     )
                 } else {
                     // Menu on the left, section title centred, search + new note on the right.
-                    com.ce.kit.ui.CeHeader(
+                    if (searchOpen) com.ce.kit.ui.CeSearchHeader(
+                        query, viewModel::setQuery, stringResource(R.string.search_hint), stringResource(R.string.back), stringResource(R.string.clear_search),
+                        { viewModel.setQuery(""); searchOpen = false }, hazeState = hazeState,
+                    ) else com.ce.kit.ui.CeHeader(
                         start = {
                             GlassIconButton(Icons.Filled.Menu, stringResource(R.string.menu), { scope.launch { drawerState.open() } }, hazeState = hazeState)
                         },
                         title = { com.ce.kit.ui.CeHeaderTitle(sectionTitle) },
                         // Like Cemail: a round search button opposite the menu one (new note is the button at the bottom).
-                        end = {
-                            GlassIconButton(
-                                if (searchOpen) Icons.Filled.Close else Icons.Filled.Search,
-                                stringResource(if (searchOpen) R.string.clear_search else R.string.search),
-                                {
-                                    if (searchOpen) viewModel.setQuery("")
-                                    searchOpen = !searchOpen
-                                },
-                                hazeState = hazeState,
-                            )
-                        },
+                        end = { GlassIconButton(Icons.Filled.Search, stringResource(R.string.search), { searchOpen = true }, hazeState = hazeState) },
                     )
-                }
-                AnimatedVisibility(
-                    visible = searchOpen,
-                    enter = fadeIn(glassSpring()) + expandVertically(glassSpring()),
-                    exit = fadeOut(glassSpring()) + shrinkVertically(glassSpring()),
-                ) {
-                    SearchField(query, viewModel::setQuery, hazeState)
                 }
             }
 
@@ -532,7 +519,7 @@ fun NotesListScreen(
                         .padding(16.dp)
                         .popIn(delayMillis = 220, initialScale = 0.3f)
                         .pressScale(0.88f)
-                        .size(56.dp)
+                        .size(com.ce.kit.ui.glass.CeFabSize)
                         .glass(
                             LocalSkin.current.fabCorner?.let { RoundedCornerShape(it) } ?: CircleShape,
                             com.ce.kit.ui.glass.fabKind(), elevation = 10.dp, hazeState = hazeState,
@@ -690,7 +677,7 @@ private fun LockedScreen(onUnlock: () -> Unit) {
             Modifier
                 .popIn(initialScale = 0.9f)
                 .fillMaxWidth()
-                .glass(RoundedCornerShape(32.dp), GlassKind.Chrome, elevation = 10.dp)
+                .glass(RoundedCornerShape(CeRadius.sheet), GlassKind.Chrome, elevation = 10.dp)
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -717,7 +704,7 @@ private fun LockedHeader(onLock: () -> Unit) {
         Modifier
             .popIn(initialScale = 0.9f)
             .fillMaxWidth()
-            .glass(RoundedCornerShape(24.dp), GlassKind.Card)
+            .glass(RoundedCornerShape(CeRadius.panel), GlassKind.Card)
             .padding(start = 18.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -783,38 +770,6 @@ private fun SideMenu(
 private fun menuStagger(start: Int, n: Int) = minOf(start + n * 22, start + 330)
 
 
-@Composable
-private fun SearchField(value: String, onValueChange: (String) -> Unit, hazeState: HazeState) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    TextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = Modifier
-            .padding(end = LocalSkin.current.hardShadow * 1.25f) // room for the hard shadow inside what the fade clips
-            .padding(top = 4.dp, bottom = 8.dp)
-            .fillMaxWidth()
-            .glass(CircleShape, GlassKind.Chrome, elevation = 10.dp, hazeState = hazeState)
-            .focusRequester(focus),
-        placeholder = { Text(stringResource(R.string.search_hint)) },
-        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-        trailingIcon = {
-            if (value.isNotEmpty()) {
-                IconButton(onClick = { onValueChange("") }) {
-                    Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.clear_search))
-                }
-            }
-        },
-        singleLine = true,
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = Color.Transparent,
-            unfocusedContainerColor = Color.Transparent,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-        ),
-    )
-}
-
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun NoteCard(
@@ -832,7 +787,7 @@ private fun NoteCard(
     showArchived: Boolean = false,
 ) {
     val note = item.note
-    val shape = LocalSkin.current.shape(RoundedCornerShape(24.dp))
+    val shape = LocalSkin.current.shape(RoundedCornerShape(CeRadius.panel))
     val context = LocalContext.current
     val cover = remember(note.content) { firstImage(note.content) }
     val primary = MaterialTheme.colorScheme.primary
@@ -1044,7 +999,7 @@ private fun TrashHeader(onEmpty: () -> Unit) {
         Modifier
             .popIn(initialScale = 0.9f)
             .fillMaxWidth()
-            .glass(RoundedCornerShape(24.dp), GlassKind.Card)
+            .glass(RoundedCornerShape(CeRadius.panel), GlassKind.Card)
             .padding(start = 18.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -1,5 +1,7 @@
 package com.cenotes.app.ui
 
+import com.ce.kit.ui.CeRadius
+import com.ce.kit.ui.fadingSides
 import com.ce.kit.ui.SoftButton
 import com.ce.kit.ui.theme.LocalSkin
 import com.ce.kit.ui.MicIcon
@@ -369,7 +371,7 @@ fun NoteEditorScreen(
             ) {
                 GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), ::close)
                 Spacer(Modifier.weight(1f))
-                GlassPill {
+                GlassPill(height = com.ce.kit.ui.glass.GlassButtonSize) {
                     Box {
                         PillIcon(ImageIcon, stringResource(R.string.add_image), { imageMenuOpen = true })
                         ImageSourceMenu(
@@ -476,7 +478,7 @@ fun NoteEditorScreen(
                     .weight(1f)
                     .fillMaxWidth()
                     .padding(bottom = 12.dp)
-                    .glass(LocalSkin.current.shape(RoundedCornerShape(28.dp)), if (pinned) GlassKind.Pinned else GlassKind.Card)
+                    .glass(LocalSkin.current.shape(RoundedCornerShape(CeRadius.card)), if (pinned) GlassKind.Pinned else GlassKind.Card)
                     .noteTint(color),
             ) {
                 Column(
@@ -932,7 +934,7 @@ private fun BlockRow(
         BlockType.H1, BlockType.H2, BlockType.H3 -> Modifier.padding(top = 10.dp, bottom = 4.dp)
         BlockType.CODE -> Modifier
             .padding(vertical = 4.dp)
-            .clip(LocalSkin.current.shape(RoundedCornerShape(12.dp)))
+            .clip(LocalSkin.current.shape(RoundedCornerShape(CeRadius.field)))
             .background(colors.onSurface.copy(alpha = 0.07f))
             .padding(12.dp)
         BlockType.TASK -> Modifier
@@ -1078,6 +1080,7 @@ private fun BlockField(
 private fun FormatToolbar(editor: BlockEditorState, onLink: () -> Unit, onImage: () -> Unit, onDictate: () -> Unit) {
     val focused = editor.focused
     val type = focused?.type
+    val tools = rememberScrollState()
     Row(
         Modifier
             .padding(end = LocalSkin.current.hardShadow * 1.25f) // room for the hard shadow inside what the fade clips
@@ -1085,7 +1088,8 @@ private fun FormatToolbar(editor: BlockEditorState, onLink: () -> Unit, onImage:
             .fillMaxWidth()
             .height(56.dp)
             .glass(CircleShape, GlassKind.Chrome, elevation = 10.dp)
-            .horizontalScroll(rememberScrollState())
+            .fadingSides(tools)
+            .horizontalScroll(tools)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
