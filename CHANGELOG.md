@@ -3,6 +3,8 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.z.apk`, sin reemplazar la anterior) y, desde la 0.11.0, también como *release* de GitHub (`vx.y.z`, con el APK), que es de donde la app avisa de versiones nuevas. Lo que ve el usuario en Ajustes → Actualizaciones está en `app/src/main/res/raw*/changelog.txt` (inglés, español y alemán).
 
 ## Sin publicar
+
+## 3.3.0 — 2026-12-22
 - Al abrir una nota, abajo hay una barra con las acciones principales y su nombre: Imagen, Fijar, Etiquetas, Archivar y Compartir (la misma barra que en un correo de Cemail). Lo demás sigue en los tres puntos de arriba.
 - Al escribir en el texto aparece en su lugar la barra de formato, con un botón fijo al final (✓) para terminar de escribir. Al esconder el teclado vuelve la de acciones: nunca están las dos a la vez. En el título no sale ninguna.
 

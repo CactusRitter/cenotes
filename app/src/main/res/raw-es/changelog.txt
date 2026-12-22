@@ -1,3 +1,7 @@
+## 3.3.0
+- Una barra abajo en la nota abierta con sus acciones principales: Imagen, Fijar, Etiquetas, Archivar y Compartir. Lo demás sigue en los tres puntos.
+- Mientras escribes, en su lugar está la barra de formato, con un ✓ para terminar. Al esconder el teclado vuelven las acciones.
+
 ## 3.2.2
 - Recordatorios en un lugar: si la ubicación está apagada en tu dispositivo, Cenotes te lo dice en vez de quedarse callado.
 

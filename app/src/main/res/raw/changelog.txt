@@ -1,3 +1,7 @@
+## 3.3.0
+- A bar at the bottom of an open note with its main actions: Image, Pin, Labels, Archive and Share. The rest are still in the three dots.
+- While you write, the formatting bar takes its place, with a ✓ to finish. Hide the keyboard and the actions come back.
+
 ## 3.2.2
 - Reminders at a place: if the location is turned off on your device, Cenotes now tells you instead of staying silent.
 

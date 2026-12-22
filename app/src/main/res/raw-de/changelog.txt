@@ -1,3 +1,7 @@
+## 3.3.0
+- Unten in der geöffneten Notiz gibt es eine Leiste mit den wichtigsten Aktionen: Bild, Anheften, Labels, Archivieren und Teilen. Der Rest bleibt in den drei Punkten.
+- Während du schreibst, ist dort die Formatleiste, mit einem ✓ zum Beenden. Blendest du die Tastatur aus, kommen die Aktionen zurück.
+
 ## 3.2.2
 - Erinnerungen an einem Ort: Wenn der Standort auf deinem Gerät ausgeschaltet ist, sagt dir Cenotes das jetzt, statt still zu bleiben.
 
