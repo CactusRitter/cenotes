@@ -1,3 +1,11 @@
+## 3.3.1
+- Notizen speichern sich beim Schreiben von selbst. Bisher wurden sie erst beim Schließen gespeichert, und dein Text war weg, wenn Android die App beendet hat.
+- Leerst du eine Notiz, kommt sie mit ihrem Text in den Papierkorb, mit „Rückgängig“. Bisher wurde sie endgültig gelöscht.
+- Beim Einfügen mehrerer Zeilen bleiben Listen, Kästchen und Fettschrift erhalten, und das Öffnen einer Notiz ändert ihren Text nicht mehr.
+- Die Bilder früherer Versionen einer Notiz bleiben erhalten, und Bilder, die du hinzufügst, kommen immer in der Notiz an.
+- „Beim Verlassen eines Ortes“ meldet sich nicht mehr, nur weil der Standort springt, und das echte Weggehen geht nicht verloren. Eine monatliche Erinnerung am 31. springt nach dem Februar wieder auf den 31.
+- Geschützte Notizen schließen sich, wenn du Cenotes verlässt, und sind in den letzten Apps nicht zu sehen.
+
 ## 3.3.0
 - Unten in der geöffneten Notiz gibt es eine Leiste mit den wichtigsten Aktionen: Bild, Anheften, Labels, Archivieren und Teilen. Der Rest bleibt in den drei Punkten.
 - Während du schreibst, ist dort die Formatleiste, mit einem ✓ zum Beenden. Blendest du die Tastatur aus, kommen die Aktionen zurück.

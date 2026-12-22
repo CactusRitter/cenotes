@@ -1,3 +1,11 @@
+## 3.3.1
+- Notes save themselves while you write. Before, they were only saved when you closed them, so what you wrote was lost if Android ended the app.
+- Emptying a note puts it in the Trash with its text, with Undo. Before, it was deleted for good.
+- Pasting several lines keeps lists, checkboxes and bold, and opening a note no longer changes its text.
+- The pictures of earlier versions of a note are kept, and pictures you add always reach the note.
+- “When leaving a place” no longer goes off because the location jumped, and the real departure is not missed. A monthly reminder on the 31st goes back to the 31st after February.
+- Protected notes close when you leave Cenotes and are not shown in recent apps.
+
 ## 3.3.0
 - A bar at the bottom of an open note with its main actions: Image, Pin, Labels, Archive and Share. The rest are still in the three dots.
 - While you write, the formatting bar takes its place, with a ✓ to finish. Hide the keyboard and the actions come back.

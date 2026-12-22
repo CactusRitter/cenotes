@@ -1,3 +1,11 @@
+## 3.3.1
+- Las notas se guardan solas mientras escribes. Antes solo se guardaban al cerrarlas, y si Android cerraba la app se perdía lo escrito.
+- Vaciar una nota la manda a la papelera con su texto, con «Deshacer». Antes se borraba para siempre.
+- Pegar varias líneas respeta listas, casillas y negritas, y abrir una nota ya no cambia su texto.
+- Las fotos de versiones anteriores de una nota se conservan, y las que añades llegan siempre a la nota.
+- «Al salir de un lugar» ya no avisa porque la ubicación dé un salto, ni se pierde la salida de verdad. Un recordatorio mensual del día 31 vuelve al 31 después de febrero.
+- Las notas protegidas se cierran al salir de Cenotes y no se ven en las apps recientes.
+
 ## 3.3.0
 - Una barra abajo en la nota abierta con sus acciones principales: Imagen, Fijar, Etiquetas, Archivar y Compartir. Lo demás sigue en los tres puntos.
 - Mientras escribes, en su lugar está la barra de formato, con un ✓ para terminar. Al esconder el teclado vuelven las acciones.
