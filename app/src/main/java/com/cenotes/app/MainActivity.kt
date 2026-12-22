@@ -99,7 +99,7 @@ class MainActivity : FragmentActivity() {
                 // handler would then ignore every back press.
                 var openCount by rememberSaveable { mutableIntStateOf(0) }
                 // The list's scroll lives here, above the screens that come and go, so it survives opening a note and turning the device.
-                val gridState = androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState()
+                val listPlace = rememberSaveable(saver = com.cenotes.app.ui.ListPlace.Saver) { com.cenotes.app.ui.ListPlace() }
                 var gridKey by rememberSaveable { mutableStateOf("") }
                 fun openNote(id: Long) {
                     showSettings = false
@@ -185,7 +185,7 @@ class MainActivity : FragmentActivity() {
                         onOpenNote = ::openNote,
                         onNewNote = { startNewNote("") },
                         onOpenSettings = { showSettings = true },
-                        gridState = gridState,
+                        place = listPlace,
                         scrollKey = gridKey,
                         onScrollKey = { gridKey = it },
                     )

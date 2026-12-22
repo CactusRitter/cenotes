@@ -174,12 +174,13 @@ fun NotesListScreen(
     onOpenNote: (Long) -> Unit,
     onNewNote: () -> Unit,
     onOpenSettings: () -> Unit,
-    /** The grid's scroll state lives above this screen, so opening a note (which takes this screen off) does not lose it. */
-    gridState: androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState,
-    /** Which list [gridState] was last scrolled for; the list goes back to the top only when this changes. */
+    /** Where the grid is scrolled to: it lives above this screen, so opening a note (which takes this screen off) does not lose it. */
+    place: ListPlace,
+    /** Which list [place] was last scrolled for; the list goes back to the top only when this changes. */
     scrollKey: String,
     onScrollKey: (String) -> Unit,
 ) {
+    val gridState = place.rememberState()
     val notes by viewModel.notes.collectAsStateWithLifecycle()
     val labels by viewModel.labels.collectAsStateWithLifecycle()
     val places by viewModel.places.collectAsStateWithLifecycle()
