@@ -1,3 +1,11 @@
+## 3.4.0
+- Das PDF einer Notiz sieht aus wie die Notiz: Überschriften, Fettdruck, Links, Kästchen, Zitate und Code, ohne die Zeichen. Kleine Fotos stehen nebeneinander.
+- Notizen kommen genau so zurück, wie du sie verlassen hast: Codeblöcke, nummerierte Listen nach einem Aufklappblock und Fotos daneben bleiben an ihrem Platz.
+- Wenn du das Archivieren aus einem Label heraus rückgängig machst, bleiben bereits archivierte Notizen archiviert.
+- „Erinnern“, „Verlauf“ und „Exportieren“ nutzen dasselbe Fenster wie der Rest, mit einem Knopf zum Schließen.
+- Die Einstellungen lassen den Hintergrund durchscheinen, ihre Knöpfe sind gut zu erkennen, und lange Seiten reichen bis ganz nach unten.
+- Tablet: Die Aktionen einer Notiz bleiben in der Mitte zusammen.
+
 ## 3.3.3
 - Eine Sicherung mit geschützten Notizen verlangt deinen Fingerabdruck oder die Displaysperre und weist darauf hin, dass die Datei nicht verschlüsselt ist.
 - Eine offen gelassene geschützte Notiz ist beim Zurückkehren nicht mehr kurz zu sehen und wird im Papierkorb nicht über ihren Text gefunden.

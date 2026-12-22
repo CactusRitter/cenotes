@@ -1,3 +1,11 @@
+## 3.4.0
+- El PDF de una nota se parece a la nota: títulos, negritas, enlaces, casillas, citas y código, sin los signos. Las fotos pequeñas van una al lado de otra.
+- Las notas vuelven tal como las dejaste: los bloques de código, las listas numeradas detrás de un desplegable y las fotos junto a él se quedan en su sitio.
+- Deshacer un archivado desde una etiqueta no toca las notas que ya estaban archivadas.
+- «Recordarme», «Historial» y «Exportar» usan la misma ventana que el resto, con un botón para cerrarla.
+- Los Ajustes dejan ver el fondo, sus botones se distinguen bien y las páginas largas llegan hasta abajo.
+- Tableta: las acciones de una nota se quedan juntas en el centro.
+
 ## 3.3.3
 - Crear una copia con notas protegidas pide la huella o el bloqueo del móvil, y te avisa de que el archivo no va cifrado.
 - Una nota protegida que dejaste abierta ya no se ve un instante al volver, ni aparece en la papelera al buscar lo que dice.

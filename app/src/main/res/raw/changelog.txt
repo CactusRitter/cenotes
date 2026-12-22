@@ -1,3 +1,11 @@
+## 3.4.0
+- The PDF of a note looks like the note: headings, bold, links, checkboxes, quotes and code, without the marks. Small photos go side by side.
+- Notes come back exactly as you left them: code blocks, numbered lists after a collapsible block and photos next to one are kept in place.
+- Undoing an archive from a label leaves alone the notes that were already archived.
+- “Remind me”, “History” and “Export” use the same window as the rest, with a button to close it.
+- Settings let the background through, their buttons are easy to tell apart, and long pages reach the bottom of the screen.
+- Tablet: the actions of a note stay together in the middle.
+
 ## 3.3.3
 - Making a backup with protected notes asks for your fingerprint or screen lock, and tells you that the file is not encrypted.
 - A protected note left open is no longer seen for an instant when you come back, nor found by its words in the Trash.
