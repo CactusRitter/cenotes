@@ -1,3 +1,6 @@
+## 3.3.2
+- Arreglada una fuga de memoria: cada nota que abrías dejaba en memoria la lista anterior. Tras abrir muchas, Cenotes podía ir lenta o cerrarla Android.
+
 ## 3.3.1
 - Las notas se guardan solas mientras escribes. Antes solo se guardaban al cerrarlas, y si Android cerraba la app se perdía lo escrito.
 - Vaciar una nota la manda a la papelera con su texto, con «Deshacer». Antes se borraba para siempre.

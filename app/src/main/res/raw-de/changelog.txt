@@ -1,3 +1,6 @@
+## 3.3.2
+- Ein Speicherleck ist behoben: Jede geöffnete Notiz ließ die vorige Liste im Speicher. Nach vielen Notizen konnte Cenotes langsam werden oder von Android beendet werden.
+
 ## 3.3.1
 - Notizen speichern sich beim Schreiben von selbst. Bisher wurden sie erst beim Schließen gespeichert, und dein Text war weg, wenn Android die App beendet hat.
 - Leerst du eine Notiz, kommt sie mit ihrem Text in den Papierkorb, mit „Rückgängig“. Bisher wurde sie endgültig gelöscht.

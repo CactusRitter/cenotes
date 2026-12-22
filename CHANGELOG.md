@@ -3,6 +3,8 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.z.apk`, sin reemplazar la anterior) y, desde la 0.11.0, también como *release* de GitHub (`vx.y.z`, con el APK), que es de donde la app avisa de versiones nuevas. Lo que ve el usuario en Ajustes → Actualizaciones está en `app/src/main/res/raw*/changelog.txt` (inglés, español y alemán).
 
 ## Sin publicar
+
+## 3.3.2 — 2026-12-22
 - Fuga de memoria: cada vez que abrías una nota, la lista anterior se quedaba en memoria y no se liberaba (cerca de 1 MB por nota). Tras abrir muchas, Android podía ralentizar o cerrar Cenotes. La lista sigue volviendo al mismo sitio.
 
 ## 3.3.1 — 2026-12-22

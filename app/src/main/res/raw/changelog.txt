@@ -1,3 +1,6 @@
+## 3.3.2
+- Fixed a memory leak: every note you opened left the list before it in memory. After opening many, Cenotes could get slow or be closed by Android.
+
 ## 3.3.1
 - Notes save themselves while you write. Before, they were only saved when you closed them, so what you wrote was lost if Android ended the app.
 - Emptying a note puts it in the Trash with its text, with Undo. Before, it was deleted for good.
