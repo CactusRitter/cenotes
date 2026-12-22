@@ -46,13 +46,15 @@ object Reminders {
 
     /** true if Android lets Cenotes show notifications (asked for from Android 13). */
     fun allowed(context: Context): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) &&
+            NotificationManagerCompat.from(context).areNotificationsEnabled()
 
     /** Sets the alarm for the earliest reminder (or removes it when there is none). Call after any change. */
     suspend fun schedule(context: Context) {
         val app = context.applicationContext as CenotesApp
-        val next = app.database.noteDao().nextReminder()
+        // Those already due go off at once; without permission they wait for it (see [fire]), so only later ones wake the app.
+        val next = app.database.noteDao().nextReminder(after = if (allowed(context)) 0 else System.currentTimeMillis())
         val alarms = context.getSystemService(AlarmManager::class.java)
         val pending = PendingIntent.getBroadcast(
             context, 0, Intent(context, ReminderReceiver::class.java).setAction(ACTION_FIRE),
@@ -78,10 +80,16 @@ object Reminders {
         val app = context.applicationContext as CenotesApp
         val dao = app.database.noteDao()
         val due = dao.dueReminders(System.currentTimeMillis())
+        if (due.isNotEmpty() && !allowed(context)) {
+            // Not shown is not done: they stay on their notes and are shown as soon as Android allows it.
+            com.ce.kit.log.AppLog.i(TAG, "${due.size} reminder(s) waiting: notifications are off")
+            schedule(context)
+            return
+        }
         for (note in due) {
             show(context, note)
             val repeat = Repeat.of(note.reminderRepeat)
-            val next = note.reminderAt?.let { repeat.next(it) }
+            val next = note.reminderAt?.let { repeat.next(it, day = Repeat.dayOf(note.reminderRepeat)) }
             dao.setReminder(note.id, next, if (next == null) 0 else note.reminderRepeat)
         }
         com.ce.kit.log.AppLog.i(TAG, "${due.size} reminder(s) shown")

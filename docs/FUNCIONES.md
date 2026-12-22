@@ -5,6 +5,8 @@ Rutas relativas a `app/src/main/java/com/cenotes/app/`. Lo compartido: `CeKit/do
 
 ## Notas
 - Markdown con editor visual: casillas, subtareas, desplegables, enlaces, imágenes, código (ui/markdown/, ui/NoteEditorScreen.kt)
+- Guardado: cada apertura es una `EditSession` en `NotesViewModel` (sobrevive al giro); se guarda 1,5 s después de parar, en `onStop` y al cerrar. `data/NoteKeeper.kt` escribe solo lo que la sesión cambió respecto a su base, una versión del historial por sesión, y una nota vaciada va a la papelera con su texto. Una nota nueva se reconoce por su `uuid` (nunca se duplica). Pruebas: `NoteKeeperTest`, `BlockEditorStateTest`
+- El editor conserva cómo estaba escrito cada bloque (`EditorBlock.mark` y `first`) y pega varias líneas como Markdown (`pasteLines`)
 - Dos barras abajo en la nota, nunca a la vez: `ActionPill` de CeKit (Imagen, Fijar, Etiquetas, Archivar, Compartir) y, con el cursor en el texto, `FormatToolbar` sobre el teclado con ✓ fijo para terminar. Esconder el teclado quita el foco (espera 250 ms por si parpadea al cambiar de línea); en el título con teclado no hay barra (ui/NoteEditorScreen.kt)
 - Color por nota, etiquetas, reordenar tarjetas, historial, archivo, papelera de 7 días con deshacer
 - Notas protegidas con huella, ocultas en búsqueda y widgets (ui/Unlock.kt)

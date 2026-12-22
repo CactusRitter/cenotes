@@ -80,19 +80,25 @@ data class Label(
 @Entity(tableName = "note_labels", primaryKeys = ["noteId", "labelId"], indices = [Index("labelId")])
 data class NoteLabel(val noteId: Long, val labelId: Long)
 
-/** How a reminder repeats (stored as its ordinal in [Note.reminderRepeat]; the order must not change). */
+/**
+ * How a reminder repeats. [Note.reminderRepeat] holds its ordinal (the order must not change) and, for a monthly one, the
+ * day of the month in the bits above ([stored]): "the 31st" is the 28th in February but the 31st again in March.
+ */
 enum class Repeat {
     NONE, DAILY, WEEKLY, MONTHLY;
 
-    /** The next time after [at] (and after now), or null for a reminder that does not repeat. */
-    fun next(at: Long, now: Long = System.currentTimeMillis()): Long? {
+    /** The next time after [at] (and after now), or null for a reminder that does not repeat. [day]: see [dayOf]. */
+    fun next(at: Long, now: Long = System.currentTimeMillis(), day: Int = 0): Long? {
         if (this == NONE) return null
         val c = java.util.Calendar.getInstance().apply { timeInMillis = at }
         do {
             when (this) {
                 DAILY -> c.add(java.util.Calendar.DAY_OF_YEAR, 1)
                 WEEKLY -> c.add(java.util.Calendar.WEEK_OF_YEAR, 1)
-                MONTHLY -> c.add(java.util.Calendar.MONTH, 1)
+                MONTHLY -> {
+                    c.add(java.util.Calendar.MONTH, 1)
+                    if (day > 0) c.set(java.util.Calendar.DAY_OF_MONTH, minOf(day, c.getActualMaximum(java.util.Calendar.DAY_OF_MONTH)))
+                }
                 NONE -> Unit
             }
         } while (c.timeInMillis <= now)
@@ -100,7 +106,10 @@ enum class Repeat {
     }
 
     companion object {
-        fun of(value: Int): Repeat = entries.getOrElse(value) { NONE }
+        fun of(value: Int): Repeat = entries.getOrElse(value and 0xff) { NONE }
+
+        /** The day of the month a monthly reminder is for (0 = not kept: the day it was last on). */
+        fun dayOf(value: Int): Int = value shr 8
     }
 }
 
@@ -114,6 +123,11 @@ data class Reminder(
     val placeId: Long? = null,
     val placeLeave: Boolean = false,
 ) {
+    /** [Note.reminderRepeat] for this reminder. */
+    val stored: Int
+        get() = if (repeat != Repeat.MONTHLY || at == null) repeat.ordinal
+        else repeat.ordinal or (java.util.Calendar.getInstance().apply { timeInMillis = at }.get(java.util.Calendar.DAY_OF_MONTH) shl 8)
+
     companion object {
         fun of(note: Note) = Reminder(note.reminderAt, Repeat.of(note.reminderRepeat), note.placeId, note.placeLeave)
     }

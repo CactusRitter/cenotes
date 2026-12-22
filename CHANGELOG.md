@@ -3,6 +3,21 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.z.apk`, sin reemplazar la anterior) y, desde la 0.11.0, también como *release* de GitHub (`vx.y.z`, con el APK), que es de donde la app avisa de versiones nuevas. Lo que ve el usuario en Ajustes → Actualizaciones está en `app/src/main/res/raw*/changelog.txt` (inglés, español y alemán).
 
 ## Sin publicar
+- **Las notas se guardan solas mientras escribes** (al parar un momento y al salir de Cenotes). Antes solo se guardaban al cerrar la nota: si Android cerraba la app o se apagaba el móvil, se perdía lo escrito.
+- Girar el dispositivo o cambiar el tamaño de la ventana ya no puede perder lo que estabas escribiendo.
+- Abrir desde un widget o un aviso la nota que ya tienes abierta la deja como está, con lo que estabas escribiendo.
+- Vaciar una nota la manda a la papelera con su texto, con «Deshacer». Antes se borraba para siempre.
+- Al guardar solo cambia lo que has cambiado tú: ya no vuelve un recordatorio que sonó con la nota abierta, ni sale de la papelera una nota que acababas de tirar.
+- Abrir y cerrar una nota ya no toca su texto («2024. Un buen año», «+ 200», «####» o el lenguaje de un bloque de código se quedan como los escribiste).
+- Pegar varias líneas respeta su formato: listas, casillas, negritas y bloques de código. En una lista de casillas, cada línea es una casilla.
+- Las fotos de versiones anteriores ya no se borran mientras estén en el historial.
+- Las fotos que añades llegan a la nota aunque salgas antes de que terminen de copiarse, o aunque Android cierre Cenotes con la cámara abierta.
+- Sin permiso de notificaciones, los recordatorios ya no se gastan sin avisar: esperan, y Cenotes te dice que faltan.
+- Un recordatorio mensual del día 31 vuelve al 31 después de febrero.
+- «Al salir de un lugar» ya no avisa por un salto de la ubicación, ni se pierde la salida de verdad.
+- Las notas protegidas se cierran al salir de Cenotes, y no se ven en las apps recientes.
+- Una copia de seguridad dañada recupera las notas aunque falten imágenes.
+- Borrar al principio de una línea que está debajo de un desplegable cerrado lo abre, en vez de esconder el texto dentro.
 
 ## 3.3.0 — 2026-12-22
 - Al abrir una nota, abajo hay una barra con las acciones principales y su nombre: Imagen, Fijar, Etiquetas, Archivar y Compartir (la misma barra que en un correo de Cemail). Lo demás sigue en los tres puntos de arriba.

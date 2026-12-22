@@ -81,6 +81,9 @@ class MainActivity : FragmentActivity() {
             }
             CeTheme(settings) {
                 val vm: NotesViewModel = viewModel(factory = NotesViewModel.Factory)
+                // While the protected notes are open, Recents shows no picture of them.
+                val unlocked by vm.unlocked.collectAsStateWithLifecycle()
+                LaunchedEffect(unlocked) { hideFromRecents(unlocked) }
                 // null = list; 0 = new note; otherwise the id of the note being edited.
                 var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
                 var showSettings by rememberSaveable { mutableStateOf(false) }
@@ -88,6 +91,7 @@ class MainActivity : FragmentActivity() {
                 var newNoteSession by rememberSaveable { mutableIntStateOf(0) }
                 var newNoteTemplate by rememberSaveable { mutableStateOf("") }
                 var newNoteTitle by rememberSaveable { mutableStateOf("") }
+                var newNoteUuid by rememberSaveable { mutableStateOf("") }
                 var searchRequest by rememberSaveable { mutableIntStateOf(0) }
 
                 // Every opening gets its own key: reopening a note while its previous editor is
@@ -98,14 +102,18 @@ class MainActivity : FragmentActivity() {
                 val gridState = androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState()
                 var gridKey by rememberSaveable { mutableStateOf("") }
                 fun openNote(id: Long) {
-                    openCount++
                     showSettings = false
+                    // Already on screen (opened again from a widget or a reminder): it stays as it is, with what is being
+                    // written. A new note has its id as soon as it is stored.
+                    if (editingId == id || (editingId == 0L && vm.isOpen("note:0:$newNoteSession", id))) return
+                    openCount++
                     editingId = id
                 }
 
                 fun startNewNote(template: String, title: String = "") {
                     newNoteTemplate = template
                     newNoteTitle = title
+                    newNoteUuid = com.cenotes.app.data.newUuid()
                     newNoteSession++
                     showSettings = false
                     editingId = 0L
@@ -159,7 +167,9 @@ class MainActivity : FragmentActivity() {
                 }
                 val editorFor: @Composable (String) -> Unit = { key ->
                     NoteEditorScreen(
+                        key = key,
                         noteId = key.split(':')[1].toLong(),
+                        newUuid = newNoteUuid,
                         template = newNoteTemplate,
                         initialTitle = newNoteTitle,
                         viewModel = vm,
@@ -245,14 +255,35 @@ class MainActivity : FragmentActivity() {
     override fun onStart() {
         super.onStart()
         val app = application as CenotesApp
-        app.appScope.launch { com.cenotes.app.notify.Places.sync(app) }
+        app.appScope.launch {
+            com.cenotes.app.notify.Places.sync(app)
+            // Reminders that waited for the permission to notify are shown now, if there is one.
+            com.cenotes.app.notify.Reminders.schedule(app)
+        }
     }
 
-    // Leaving Cenotes (home, another app, the screen going off) locks the protected notes again.
+    private val notes: NotesViewModel get() = androidx.lifecycle.ViewModelProvider(this, NotesViewModel.Factory)[NotesViewModel::class.java]
+
+    override fun onResume() {
+        super.onResume()
+        notes.backOnScreen()
+    }
+
+    // Leaving Cenotes (home, another app, the screen going off) saves the open note, whatever Android does with the app
+    // afterwards, and locks the protected notes again.
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) {
-            androidx.lifecycle.ViewModelProvider(this, NotesViewModel.Factory)[NotesViewModel::class.java].lock()
+        notes.saveOpen()
+        if (!isChangingConfigurations) notes.leftScreen()
+    }
+
+    private fun hideFromRecents(hide: Boolean) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(!hide)
+        } else if (hide) {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
         }
     }
 

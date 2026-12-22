@@ -318,6 +318,7 @@ private class CenotesBackupOps(
             if (r.updated > 0) resources.getString(R.string.backup_imported_updated, r.updated) else null,
             if (r.kept > 0) resources.getString(R.string.backup_imported_kept, r.kept) else null,
             if (r.settingsRestored) resources.getString(R.string.backup_imported_settings) else null,
+            if (r.damaged) resources.getString(R.string.backup_damaged) else null,
         ).joinToString(" ")
     }
 

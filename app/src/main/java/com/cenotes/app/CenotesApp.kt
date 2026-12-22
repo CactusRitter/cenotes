@@ -14,6 +14,10 @@ class CenotesApp : Application() {
     override fun onCreate() {
         super.onCreate()
         com.ce.kit.CeKit.init(this, com.ce.kit.CeAppConfig("Cenotes", BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, "CactusRitter/cenotes"))
+        com.ce.kit.log.Health.counts = {
+            val dao = database.noteDao()
+            linkedMapOf("notes" to dao.all().size, "trash" to dao.trashIds().size, "versions" to dao.versionCount(), "images" to images.dir.list().orEmpty().size)
+        }
         com.cenotes.app.notify.Reminders.createChannel(this)
     }
 

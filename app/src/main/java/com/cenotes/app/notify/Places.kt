@@ -27,13 +27,14 @@ object Places {
 
     /** A place was crossed: the notes that remind there are shown, and their place reminders are done. */
     suspend fun fire(context: Context, intent: Intent) {
-        val crossing = Geofences.crossing(intent) ?: return
+        val crossing = Geofences.crossing(context, PlaceReceiver::class.java, intent) ?: return
         val app = context.applicationContext as CenotesApp
         val dao = app.database.noteDao()
         for (fence in crossing.ids) {
             val id = fence.removePrefix(PREFIX).toLongOrNull() ?: continue
             val note = dao.get(id) ?: continue
             if (note.placeId == null || note.placeLeave != crossing.leaving || note.trashedAt != null) continue
+            if (!Reminders.allowed(context)) continue // not shown, so not done either
             Reminders.show(context, note, snooze = false)
             dao.setPlace(id, null, false)
         }

@@ -47,7 +47,7 @@ class Backup(
      * [added] new notes; [updated] notes here replaced by a newer copy from the backup; [skipped] notes already here
      * (or empty); [kept] notes the backup has but that were deleted for good here, so they stay deleted.
      */
-    data class ImportResult(val added: Int, val skipped: Int, val images: Int, val updated: Int = 0, val kept: Int = 0, val settingsRestored: Boolean = false, val notesRestored: Boolean = false)
+    data class ImportResult(val added: Int, val skipped: Int, val images: Int, val updated: Int = 0, val kept: Int = 0, val settingsRestored: Boolean = false, val notesRestored: Boolean = false, val damaged: Boolean = false)
 
     // ---- Export ----
 
@@ -128,7 +128,8 @@ class Backup(
             var hasSettings = false
             var notesApp = ""
             var entries = 0
-            ZipInputStream(it).use { zip ->
+            // The notes come before the pictures: a file cut short or with a damaged picture still has them.
+            unlessDamaged({ hasNotes || hasSettings }) { ZipInputStream(it).use { zip ->
                 while (true) {
                     val entry = zip.nextEntry ?: break
                     BackupFormat.checkEntryCount(++entries)
@@ -143,7 +144,7 @@ class Backup(
                     }
                     zip.closeEntry()
                 }
-            }
+            } }
             // The manifest says whose zip it is: another app's (or no manifest at all) is not a backup of ours.
             BackupFormat.checkManifest(manifest, ManifestApp)
             if (hasNotes && !notesApp.equals(AppId, ignoreCase = true)) hasNotes = false
@@ -158,9 +159,9 @@ class Backup(
         var settingsJson: String? = null
         var imageCount = 0
         val input = BufferedInputStream(context.contentResolver.openInputStream(uri) ?: error("No se pudo leer el archivo"))
-        input.use {
+        val damaged = input.use {
             var entries = 0
-            ZipInputStream(it).use { zip ->
+            unlessDamaged({ notesJson != null || settingsJson != null }) { ZipInputStream(it).use { zip ->
                 while (true) {
                     val entry = zip.nextEntry ?: break
                     BackupFormat.checkEntryCount(++entries)
@@ -187,14 +188,24 @@ class Backup(
                     }
                     zip.closeEntry()
                 }
-            }
+            } }
         }
         var result = ImportResult(0, 0, imageCount)
         if (notes) notesJson?.let { result = importNotes(it, imageCount) }
         var settingsRestored = false
         if (settings) settingsJson?.let { settingsRestored = this@Backup.settings.importJson(it) }
         AppLog.i("backup", "imported: ${result.added} added, ${result.updated} updated, ${result.skipped} skipped, ${result.images} images, notes=${result.notesRestored}, settings=$settingsRestored")
-        result.copy(settingsRestored = settingsRestored)
+        result.copy(settingsRestored = settingsRestored, damaged = damaged)
+    }
+
+    /** Runs [read]; true if the file turned out to be damaged after the part that matters ([enough]) was already read. */
+    private inline fun unlessDamaged(enough: () -> Boolean, read: () -> Unit): Boolean = try {
+        read()
+        false
+    } catch (e: IOException) {
+        if (!enough()) throw e
+        AppLog.e("backup", "damaged file: what could be read is restored", e)
+        true
     }
 
     private suspend fun importNotes(json: String, imageCount: Int): ImportResult {

@@ -90,6 +90,7 @@
     <string name="backup_exported">Sicherung gespeichert: %1$d Notizen, %2$d Bilder.</string>
     <string name="backup_imported">%1$d Notizen importiert (%2$d waren schon da), %3$d Bilder.</string>
     <string name="backup_not_cenotes">Diese Datei ist keine Cenotes-Sicherung.</string>
+    <string name="backup_damaged">Die Datei ist beschädigt: Einige Bilder konnten nicht wiederhergestellt werden.</string>
     <string name="backup_failed">Nicht abgeschlossen: %1$s</string>
     <string name="backup_imported_updated">%1$d Notizen wurden mit einer neueren Kopie aktualisiert.</string>
     <string name="backup_imported_kept">%1$d Notizen, die du gelöscht hattest, bleiben gelöscht.</string>
@@ -194,6 +195,7 @@
     <string name="section_reminders">Erinnerungen</string>
     <string name="empty_reminders">Keine Erinnerungen.\nÖffne eine Notiz und wähle ⋮ → Erinnern.</string>
     <string name="reminder_title">Erinnern</string>
+    <string name="reminder_not_allowed">Benachrichtigungen für Cenotes sind aus, darum kann es dich nicht erinnern. Schalte sie in den Android-Einstellungen ein.</string>
     <string name="reminder_current">Jetzt: %1$s</string>
     <string name="reminder_later">Später heute</string>
     <string name="reminder_tomorrow">Morgen früh</string>

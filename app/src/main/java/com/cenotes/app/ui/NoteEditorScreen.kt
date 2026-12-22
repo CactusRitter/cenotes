@@ -11,6 +11,8 @@ import com.ce.kit.ui.LockOpenIcon
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import com.cenotes.app.data.Repeat
+import com.cenotes.app.data.Draft
+import com.cenotes.app.data.EditSession
 import com.cenotes.app.data.Reminder
 import com.ce.kit.ui.DragHandleIcon
 import androidx.compose.runtime.SideEffect
@@ -193,7 +195,11 @@ import java.io.File
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NoteEditorScreen(
+    /** This opening of the editor; the note's session is kept under it while the device turns or the window changes. */
+    key: String,
     noteId: Long,
+    /** Who a new note is (its [Note.uuid]), so it is stored only once whatever happens to the app meanwhile. */
+    newUuid: String,
     viewModel: NotesViewModel,
     onClose: () -> Unit,
     /** Initial Markdown for a new note (e.g. an empty checkbox for "Nueva lista"). */
@@ -201,40 +207,40 @@ fun NoteEditorScreen(
     /** Title of a new note (e.g. the subject of something shared with Cenotes). */
     initialTitle: String = "",
 ) {
-    // All state is keyed by the note id so nothing can leak from one note into another.
-    var original by remember(noteId) { mutableStateOf<Note?>(null) }
-    var loaded by rememberSaveable(noteId) { mutableStateOf(noteId == 0L) }
-    var title by rememberSaveable(noteId) { mutableStateOf(if (noteId == 0L) initialTitle else "") }
-    var savedContent by rememberSaveable(noteId) { mutableStateOf(if (noteId == 0L) template else "") }
-    var pinned by rememberSaveable(noteId) { mutableStateOf(false) }
-    var archived by rememberSaveable(noteId) { mutableStateOf(false) }
-    var color by rememberSaveable(noteId) { mutableStateOf(0) }
+    // All state is keyed by the opening so nothing can leak from one note into another. What is on screen also goes to the
+    // session at every change (see below), which saves it and gives it back if this screen has to start again.
+    var session by remember(key) { mutableStateOf<EditSession?>(null) }
+    val loaded = session != null
+    var title by remember(key) { mutableStateOf(if (noteId == 0L) initialTitle else "") }
+    var pinned by remember(key) { mutableStateOf(false) }
+    var archived by remember(key) { mutableStateOf(false) }
+    var color by remember(key) { mutableStateOf(0) }
     var pickingColor by remember { mutableStateOf(false) }
-    var reminderAt by rememberSaveable(noteId) { mutableStateOf<Long?>(null) }
-    var reminderRepeat by rememberSaveable(noteId) { mutableStateOf(0) }
-    var placeId by rememberSaveable(noteId) { mutableStateOf<Long?>(null) }
-    var placeLeave by rememberSaveable(noteId) { mutableStateOf(false) }
+    var reminderAt by remember(key) { mutableStateOf<Long?>(null) }
+    var reminderRepeat by remember(key) { mutableStateOf(0) }
+    var placeId by remember(key) { mutableStateOf<Long?>(null) }
+    var placeLeave by remember(key) { mutableStateOf(false) }
     val places by viewModel.places.collectAsStateWithLifecycle()
-    var locked by rememberSaveable(noteId) { mutableStateOf(false) }
+    var locked by remember(key) { mutableStateOf(false) }
+    val unlocked by viewModel.unlocked.collectAsStateWithLifecycle()
     var pickingReminder by remember { mutableStateOf(false) }
     var exporting by remember { mutableStateOf(false) }
     var showHistory by remember { mutableStateOf(false) }
     var history by remember { mutableStateOf<List<com.cenotes.app.data.NoteVersion>?>(null) }
     val noLockText = stringResource(R.string.locked_no_lock)
     val exportFailedText = stringResource(R.string.export_failed)
-    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     // A new note created while looking at a label starts with that label.
-    var labelIds by rememberSaveable(noteId) {
+    var labelIds by remember(key) {
         mutableStateOf(if (noteId == 0L) listOfNotNull(viewModel.labelForNewNote()) else emptyList())
     }
-    var closed by remember(noteId) { mutableStateOf(false) }
+    var closed by remember(key) { mutableStateOf(false) }
     var imageMenuOpen by remember { mutableStateOf(false) }
     var moreMenuOpen by remember { mutableStateOf(false) }
     var pickingLabels by remember { mutableStateOf(false) }
     val allLabels by viewModel.labels.collectAsStateWithLifecycle()
     var viewing by remember { mutableStateOf<File?>(null) }
     var linkTarget by remember { mutableStateOf<Pair<Long, TextRange>?>(null) }
-    val editor = remember(noteId) { BlockEditorState(savedContent) }
+    val editor = remember(key) { BlockEditorState(if (noteId == 0L) template else "") }
     val appSettings by viewModel.settings.collectAsStateWithLifecycle()
     SideEffect { editor.checkedToBottom = appSettings.checkedToBottom }
     val context = LocalContext.current
@@ -242,40 +248,46 @@ fun NoteEditorScreen(
     val scope = rememberCoroutineScope()
     val images = viewModel.images
 
-    LaunchedEffect(noteId) {
-        if (noteId == 0L) {
-            editor.focusFirst()
-            return@LaunchedEffect
+    fun draft() = Draft(
+        title, editor.toMarkdown(), pinned, labelIds, archived, color,
+        Reminder(reminderAt, Repeat.of(reminderRepeat), placeId, placeLeave),
+    )
+
+    LaunchedEffect(key) {
+        val opened = viewModel.openSession(key, noteId, newUuid)
+        val note = opened.base
+        val kept = opened.draft
+        val from = kept ?: note?.let { Draft(it.title, it.content, it.pinned, opened.baseLabels, it.archived, it.color, Reminder.of(it)) }
+        if (from != null) {
+            title = from.title
+            editor.load(from.content)
+            pinned = from.pinned
+            archived = from.archived
+            color = from.color
+            reminderAt = from.reminder.at
+            reminderRepeat = from.reminder.repeat.ordinal
+            placeId = from.reminder.placeId
+            placeLeave = from.reminder.placeLeave
+            labelIds = from.labelIds
         }
-        val note = viewModel.load(noteId)
-        original = note
-        if (!loaded && note != null) {
-            title = note.title
-            editor.load(note.content)
-            pinned = note.pinned
-            archived = note.archived
-            color = note.color
-            reminderAt = note.reminderAt
-            reminderRepeat = note.reminderRepeat
-            placeId = note.placeId
-            placeLeave = note.placeLeave
-            locked = note.locked
-            labelIds = viewModel.labelIdsOf(noteId)
-        }
-        loaded = true
+        locked = note?.locked == true || opened.lockNew
+        if (kept == null && note != null) opened.shown = editor.toMarkdown()
+        session = opened
+        if (from == null) editor.focusFirst()
     }
 
-    // Keep a Markdown copy in saved state so text survives rotation / process death.
-    LaunchedEffect(editor) {
-        snapshotFlow { editor.toMarkdown() }.collect { savedContent = it }
+    // Every change goes to the session: saved when the typing stops, when Cenotes leaves the screen and on closing.
+    LaunchedEffect(session) {
+        val current = session ?: return@LaunchedEffect
+        snapshotFlow { draft() }.collect { viewModel.edited(current, it) }
     }
 
     // ---- Images: gallery (several at once) and camera ----
     val imageError = stringResource(R.string.image_error)
     fun addImages(uris: List<Uri>) {
         if (uris.isEmpty()) return
-        scope.launch {
-            val names = viewModel.importImages(uris)
+        val current = session ?: return
+        viewModel.importImages(current, uris) { names ->
             if (names.size < uris.size) snack.show(imageError)
             editor.insertImages(names)
         }
@@ -283,13 +295,17 @@ fun NoteEditorScreen(
     val pickImages = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) {
         addImages(it)
     }
-    var cameraTarget by remember { mutableStateOf<Pair<File, Uri>?>(null) }
+    // Kept even if Android closes Cenotes while the camera is open: the photo comes back to its note.
+    var cameraTarget by rememberSaveable(key) { mutableStateOf<String?>(null) }
+    var photoTaken by remember(key) { mutableStateOf<Uri?>(null) }
     val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        val target = cameraTarget
-        if (ok && target != null) {
-            scope.launch {
-                addImages(listOf(target.second))
-            }
+        if (ok) photoTaken = cameraTarget?.let(Uri::parse)
+    }
+    LaunchedEffect(photoTaken, loaded) {
+        val photo = photoTaken
+        if (photo != null && loaded) {
+            photoTaken = null
+            addImages(listOf(photo))
         }
     }
     // ---- Dictation: Android's speech recognition (on the phone where it can), into the line being edited ----
@@ -306,36 +322,38 @@ fun NoteEditorScreen(
             .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, dictatePrompt)
         try {
+            viewModel.goingAway()
             dictation.launch(intent)
         } catch (e: android.content.ActivityNotFoundException) {
             snack.show(dictateMissing)
         }
     }
 
-    fun openGallery() = pickImages.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    fun openGallery() {
+        viewModel.goingAway()
+        pickImages.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
     fun openCamera() {
         val target = images.newCameraTarget()
-        cameraTarget = target
+        cameraTarget = target.second.toString()
+        viewModel.goingAway()
         runCatching { takePicture.launch(target.second) }
     }
 
     // Guarded so a double back press (or a tap during the exit animation) can't save twice.
-    fun saveNow() {
-        if (loaded) viewModel.save(original, title, editor.toMarkdown(), pinned, labelIds, archived, color, Reminder(reminderAt, Repeat.of(reminderRepeat), placeId, placeLeave))
-    }
-
-    fun close() {
+    fun leave(save: (Draft) -> Unit) {
         if (closed) return
         closed = true
-        saveNow()
+        if (loaded) save(draft())
         onClose()
     }
+
+    fun close() = leave { viewModel.closeSession(key, it) }
 
     /** Archiving (or un-archiving) leaves the note; the list then offers "Deshacer". */
     fun toggleArchived() {
         archived = !archived
-        close()
-        viewModel.noteArchived(noteId, archived)
+        leave { viewModel.closeArchived(key, it) }
     }
 
     fun share() {
@@ -355,10 +373,19 @@ fun NoteEditorScreen(
             putExtra(Intent.EXTRA_SUBJECT, title)
             putExtra(Intent.EXTRA_TEXT, text)
         }
+        viewModel.goingAway()
         context.startActivity(Intent.createChooser(send, null))
     }
 
     BackHandler { close() }
+
+    // Cenotes left the screen with a protected note open: it closes (already saved), and opens again with the phone's lock.
+    LaunchedEffect(loaded, locked, unlocked) { if (loaded && locked && !unlocked) close() }
+
+    val noNotifications = stringResource(R.string.reminder_not_allowed)
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (!com.cenotes.app.notify.Reminders.allowed(context)) snack.show(noNotifications)
+    }
 
     // Two bars share the bottom of the note and are never there together: writing in the text shows the formatting bar
     // above the keyboard; otherwise the pill with the note's actions. The title has no formatting: with the keyboard up
@@ -381,13 +408,13 @@ fun NoteEditorScreen(
     val writing = editor.focused != null || (titleFocused && imeVisible)
 
     // Leaving the editor any other way (a widget or shortcut opens another note, the app is
-    // closed) still saves. Not on rotation: the editor comes straight back with its state.
+    // closed) still saves. Not on rotation: the editor comes straight back and takes its session up again.
     val activity = LocalActivity.current
-    DisposableEffect(noteId) {
+    DisposableEffect(key) {
         onDispose {
             if (!closed && activity?.isChangingConfigurations != true) {
                 closed = true
-                saveNow()
+                if (loaded) viewModel.closeSession(key, draft())
             }
         }
     }
@@ -423,10 +450,8 @@ fun NoteEditorScreen(
                                 moreMenuOpen = false
                                 if (!locked && !Unlock.available(context)) {
                                     snack.show(noLockText)
-                                } else if (!closed) {
-                                    closed = true
-                                    if (loaded) viewModel.saveAndLock(original, title, editor.toMarkdown(), pinned, labelIds, archived, color, Reminder(reminderAt, Repeat.of(reminderRepeat), placeId, placeLeave), !locked)
-                                    onClose()
+                                } else {
+                                    leave { viewModel.closeAndLock(key, it, !locked) }
                                 }
                             },
                         )
@@ -436,7 +461,8 @@ fun NoteEditorScreen(
                             onClick = { moreMenuOpen = false; pickingColor = true },
                         )
                         // Earlier versions of the note, to get back something deleted by mistake.
-                        if (noteId != 0L) {
+                        val storedId = session?.base?.id
+                        if (storedId != null) {
                             GlassMenuItem(
                                 text = stringResource(R.string.history),
                                 icon = HistoryIcon,
@@ -444,7 +470,7 @@ fun NoteEditorScreen(
                                     moreMenuOpen = false
                                     history = null
                                     showHistory = true
-                                    scope.launch { history = viewModel.versionsOf(noteId) }
+                                    scope.launch { history = viewModel.versionsOf(storedId) }
                                 },
                             )
                         }
@@ -459,11 +485,7 @@ fun NoteEditorScreen(
                             icon = Icons.Filled.Delete,
                             onClick = {
                                 moreMenuOpen = false
-                                if (!closed) {
-                                    closed = true
-                                    if (loaded) viewModel.saveAndTrash(original, title, editor.toMarkdown(), pinned, labelIds, archived, color, Reminder(reminderAt, Repeat.of(reminderRepeat), placeId, placeLeave))
-                                    onClose()
-                                }
+                                leave { viewModel.closeAndTrash(key, it) }
                             },
                         )
                     }
@@ -655,9 +677,8 @@ fun NoteEditorScreen(
             versions = history,
             onRestore = { v ->
                 showHistory = false
-                // What is on screen goes to the history first, unless it is just what was saved (already kept on close).
-                val current = editor.toMarkdown()
-                if (current != original?.content || title != original?.title) viewModel.keepVersion(noteId, title, current)
+                // What is on screen is saved and goes to the history first, so it can come back too.
+                session?.let { viewModel.beforeRestoring(it, draft()) }
                 title = v.title
                 editor.load(v.content)
             },
@@ -670,6 +691,7 @@ fun NoteEditorScreen(
             onPick = { format ->
                 exporting = false
                 scope.launch {
+                    viewModel.goingAway()
                     runCatching { context.startActivity(exportNote(context, title, editor.toMarkdown(), images, format)) }
                         .onFailure { snack.show(exportFailedText) }
                 }
@@ -690,10 +712,12 @@ fun NoteEditorScreen(
                 placeLeave = r.placeLeave
                 pickingReminder = false
                 // From Android 13 notifications need the user's yes: asked the first time a reminder is set.
-                if ((r.at != null || r.placeId != null) && !com.cenotes.app.notify.Reminders.allowed(context) &&
-                    android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU
-                ) {
-                    askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                if ((r.at != null || r.placeId != null) && !com.cenotes.app.notify.Reminders.allowed(context)) {
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                        askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        snack.show(noNotifications)
+                    }
                 }
             },
             onDismiss = { pickingReminder = false },

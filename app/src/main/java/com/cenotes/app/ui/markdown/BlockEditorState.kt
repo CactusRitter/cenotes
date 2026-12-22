@@ -16,6 +16,14 @@ const val MaxToggleDepth = 3
 /** Blocks that continue on Enter. */
 private val ContinuingTypes = setOf(BlockType.TASK, BlockType.BULLET, BlockType.NUMBERED, BlockType.QUOTE)
 
+/** Blocks whose text goes on when a pasted line of the same kind meets it. */
+private val JoinableTypes = ContinuingTypes + BlockType.PARAGRAPH
+
+/** Blocks of one line of text, where one can go on writing. */
+private val WrittenTypes = setOf(
+    BlockType.PARAGRAPH, BlockType.H1, BlockType.H2, BlockType.H3, BlockType.TASK, BlockType.BULLET, BlockType.NUMBERED, BlockType.QUOTE,
+)
+
 /** Blocks that can be nested (sub-tasks, sub-bullets). */
 val NestableTypes = setOf(BlockType.TASK, BlockType.BULLET, BlockType.NUMBERED)
 
@@ -32,7 +40,25 @@ class EditorBlock(
     imageName: String = "",
     small: Boolean = false,
 ) {
-    var type by mutableStateOf(type)
+    private var kind by mutableStateOf(type)
+    var type: BlockType
+        get() = kind
+        set(new) {
+            if (new != kind) {
+                mark = ""
+                first = 0
+            }
+            kind = new
+        }
+
+    /**
+     * How the note wrote this kind of block, when it is not the usual way ("+" or "*" for a bullet, "####" for a heading,
+     * the language of a block of code), so that editing one line of a note does not rewrite the others.
+     */
+    var mark = ""
+
+    /** For a NUMBERED block that starts a list: the number it starts at, when it is not 1 ("2024. A good year"). */
+    var first by mutableStateOf(0)
     var checked by mutableStateOf(checked)
     var indent by mutableStateOf(indent)
     /** Text with inline Markdown (`**bold**`…); the markers are hidden on screen. */
@@ -157,10 +183,11 @@ class BlockEditorState(markdown: String) {
                 continue
             }
             if (FenceRegex.matches(line)) {
+                val language = line.trim().trimStart('`').trim()
                 val code = mutableListOf<String>()
                 i++
                 while (i < lines.size && !FenceRegex.matches(lines[i])) code += lines[i++]
-                out += block(BlockType.CODE, code.joinToString("\n")).also { it.depth = depth }
+                out += block(BlockType.CODE, code.joinToString("\n")).also { it.depth = depth; it.mark = language }
                 i++
                 continue
             }
@@ -177,26 +204,42 @@ class BlockEditorState(markdown: String) {
                 task != null -> block(
                     BlockType.TASK, task.groupValues[3], task.groupValues[2] != " ",
                     indentLevel(task.groupValues[1]).coerceAtMost(MaxIndent),
-                ).also { it.collapsed = task.groupValues[4].isNotEmpty() }
+                ).also {
+                    it.collapsed = task.groupValues[4].isNotEmpty()
+                    it.mark = line.trimStart().take(1).takeIf { m -> m != "-" }.orEmpty()
+                }
                 heading != null -> block(
                     when (heading.groupValues[1].length) { 1 -> BlockType.H1; 2 -> BlockType.H2; else -> BlockType.H3 },
                     heading.groupValues[2],
-                )
+                ).also { if (heading.groupValues[1].length > 3) it.mark = heading.groupValues[1] }
                 RuleRegex.matches(line) -> block(BlockType.DIVIDER)
                 bullet != null -> block(
                     BlockType.BULLET, bullet.groupValues[3],
                     indent = indentLevel(bullet.groupValues[1]).coerceAtMost(MaxIndent),
-                )
+                ).also { it.mark = bullet.groupValues[2].takeIf { m -> m != "-" }.orEmpty() }
                 numbered != null -> block(
                     BlockType.NUMBERED, numbered.groupValues[4],
                     indent = indentLevel(numbered.groupValues[1]).coerceAtMost(MaxIndent),
-                )
+                ).also {
+                    it.mark = numbered.groupValues[3].takeIf { m -> m != "." }.orEmpty()
+                    // Only the first of a list says where it starts; the others just follow.
+                    if (!continuesList(out, it.indent, depth)) it.first = numbered.groupValues[2].toIntOrNull()?.takeIf { n -> n != 1 } ?: 0
+                }
                 quote != null -> block(BlockType.QUOTE, quote.groupValues[1])
                 else -> block(BlockType.PARAGRAPH, line)
             }.also { it.depth = depth }
             i++
         }
         return out
+    }
+
+    /** Whether a numbered line at [indent] that comes after [blocks] goes on with their numbering. */
+    private fun continuesList(blocks: List<EditorBlock>, indent: Int, depth: Int): Boolean {
+        for (b in blocks.asReversed()) {
+            if (b.depth != depth || b.type !in NestableTypes || b.indent < indent) return false
+            if (b.indent == indent && b.type == BlockType.NUMBERED) return true
+        }
+        return false
     }
 
     fun toMarkdown(): String {
@@ -229,26 +272,33 @@ class BlockEditorState(markdown: String) {
     private fun line(b: EditorBlock, counters: IntArray): String {
             val text = b.value.text
             val pad = "  ".repeat(b.indent)
-            if (b.type == BlockType.NUMBERED) {
-                counters[b.indent]++
-                for (l in b.indent + 1..MaxIndent) counters[l] = 0
-            } else if (b.type !in NestableTypes) {
-                counters.fill(0)
-            }
+            count(b, counters)
             return when (b.type) {
                 BlockType.PARAGRAPH -> text
                 BlockType.H1 -> "# $text"
                 BlockType.H2 -> "## $text"
-                BlockType.H3 -> "### $text"
-                BlockType.TASK -> "$pad- [${if (b.checked) "x" else " "}] $text"
-                BlockType.BULLET -> "$pad- $text"
-                BlockType.NUMBERED -> "$pad${counters[b.indent]}. $text"
+                BlockType.H3 -> "${b.mark.ifEmpty { "###" }} $text"
+                BlockType.TASK -> "$pad${b.mark.ifEmpty { "-" }} [${if (b.checked) "x" else " "}] $text"
+                BlockType.BULLET -> "$pad${b.mark.ifEmpty { "-" }} $text"
+                BlockType.NUMBERED -> "$pad${counters[b.indent]}${b.mark.ifEmpty { "." }} $text"
                 BlockType.QUOTE -> "> $text"
-                BlockType.CODE -> "```\n$text\n```"
+                BlockType.CODE -> "```${b.mark}\n$text\n```"
                 BlockType.DIVIDER -> "---"
                 BlockType.IMAGE -> "![${if (b.small) "small" else ""}](${b.imageName})"
                 BlockType.TOGGLE -> text // written by toMarkdown itself
             }
+    }
+
+    /** Moves the numbering of each nesting level on past [b]. */
+    private fun count(b: EditorBlock, counters: IntArray) {
+        if (b.type == BlockType.NUMBERED) {
+            counters[b.indent] = if (counters[b.indent] == 0 && b.first > 0) b.first else counters[b.indent] + 1
+        } else if (b.type !in NestableTypes) {
+            counters.fill(0)
+            return
+        }
+        // Under the next item the sub-items count from the start again.
+        for (l in b.indent + 1..MaxIndent) counters[l] = 0
     }
 
     /** Number shown in front of each NUMBERED block (per nesting level). */
@@ -256,13 +306,8 @@ class BlockEditorState(markdown: String) {
         val counters = IntArray(MaxIndent + 1)
         val labels = HashMap<Long, Int>()
         blocks.forEach { b ->
-            if (b.type == BlockType.NUMBERED) {
-                counters[b.indent]++
-                for (l in b.indent + 1..MaxIndent) counters[l] = 0
-                labels[b.id] = counters[b.indent]
-            } else if (b.type !in NestableTypes) {
-                counters.fill(0)
-            }
+            count(b, counters)
+            if (b.type == BlockType.NUMBERED) labels[b.id] = counters[b.indent]
         }
         return labels
     }
@@ -283,6 +328,8 @@ class BlockEditorState(markdown: String) {
             }
             return
         }
+
+        if ('\n' in new.text && pasteLines(index, block, new)) return
 
         if ('\n' in new.text) {
             val parts = new.text.split('\n').toMutableList()
@@ -355,6 +402,72 @@ class BlockEditorState(markdown: String) {
         applyShortcut(block)
     }
 
+    /**
+     * Several lines put into [block] at once (pasted, not Enter): they are read as Markdown, so lists, checkboxes and
+     * blocks of code come in as such. In a list, plain lines become items of it. False if this was only an Enter.
+     */
+    private fun pasteLines(index: Int, block: EditorBlock, new: TextFieldValue): Boolean {
+        val old = block.value
+        val before = old.text.take(old.selection.min)
+        val after = old.text.drop(old.selection.max)
+        if (new.text.length < before.length + after.length || !new.text.startsWith(before) || !new.text.endsWith(after)) return false
+        val pasted = new.text.substring(before.length, new.text.length - after.length)
+        // One line and a break at its end is an Enter (the keyboard may finish or correct the word at the same time).
+        if ('\n' !in pasted.trim('\n')) return false
+
+        val inList = block.type in ContinuingTypes
+        val items = parseBlocks(pasted.trimEnd('\n')).toMutableList()
+        items.forEach { b ->
+            if (b.type == BlockType.PARAGRAPH) applyShortcut(b) // "[ ] milk", without its dash
+            if (inList && b.type == BlockType.PARAGRAPH && b.depth == 0) {
+                b.type = block.type
+                if (block.type in NestableTypes) b.indent = block.indent
+            }
+        }
+        // Blank lines between pasted lines would be empty checkboxes.
+        if (inList) items.removeAll { it.type == block.type && it.value.text.isBlank() }
+        if (items.isEmpty()) return false
+
+        // Where they go, as after an Enter: inside an open collapsible title, after everything of a closed one.
+        var insertAt = index + 1
+        var depth = block.depth
+        if (block.type == BlockType.TOGGLE) {
+            if (block.collapsed) insertAt = toggleEnd(index) + 1 else depth = block.depth + 1
+        }
+        if (block.type == BlockType.TASK && block.collapsed && hasSubtasks(block)) insertAt = maxOf(index, descendants(index).last) + 1
+        items.forEach { it.depth += depth }
+
+        val lead = items.first()
+        when {
+            // Pasted in an empty line: what is pasted takes its place.
+            old.text.isEmpty() && block.type != BlockType.TOGGLE -> {
+                blocks.removeAt(index)
+                insertAt = index
+            }
+            // The first line goes on with the one the cursor was in (unless what was pasted begins with a line break).
+            (lead.type == block.type && lead.type in JoinableTypes || lead.type == BlockType.PARAGRAPH && lead.depth == depth) &&
+                !(inList && pasted.startsWith('\n')) -> {
+                val text = before + lead.value.text
+                block.value = TextFieldValue(text, TextRange(text.length))
+                items.removeAt(0)
+            }
+            else -> block.value = TextFieldValue(before, TextRange(before.length))
+        }
+        blocks.addAll(insertAt, items)
+
+        // What was after the cursor goes after what was pasted, and the cursor stays in between.
+        val last = items.lastOrNull() ?: block
+        val target = if (last.type in WrittenTypes) last else block(BlockType.PARAGRAPH).also {
+            it.depth = last.depth
+            blocks.add(blocks.indexOf(last) + 1, it)
+        }
+        val cursor = target.value.text.length
+        target.value = TextFieldValue(target.value.text + after, TextRange(cursor))
+        pendingFocus = target.id
+        recomputeParents()
+        return true
+    }
+
     /** Markdown shortcuts typed at the start of a line turn into real formatting. */
     private fun applyShortcut(block: EditorBlock) {
         val text = block.value.text
@@ -416,6 +529,15 @@ class BlockEditorState(markdown: String) {
             return true
         }
         if (index == 0) return false
+        // The line above is inside something closed: it opens first, or this text would vanish into it.
+        if (blocks[index - 1].id in hiddenIds()) {
+            for (i in 0 until index) {
+                val b = blocks[i]
+                val end = if (b.type == BlockType.TOGGLE) toggleEnd(i) else descendants(i).last
+                if (b.collapsed && end >= index - 1) b.collapsed = false
+            }
+            return true
+        }
         val prev = blocks[index - 1]
         when (prev.type) {
             BlockType.DIVIDER -> {

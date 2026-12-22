@@ -93,6 +93,7 @@
     <string name="backup_exported">Backup saved: %1$d notes, %2$d images.</string>
     <string name="backup_imported">Imported %1$d notes (%2$d were already there), %3$d images.</string>
     <string name="backup_not_cenotes">That file is not a Cenotes backup.</string>
+    <string name="backup_damaged">The file is damaged: some pictures could not be restored.</string>
     <string name="backup_failed">Could not complete: %1$s</string>
     <string name="backup_imported_updated">%1$d notes were updated from a newer copy.</string>
     <string name="backup_imported_kept">%1$d notes you had deleted stay deleted.</string>
@@ -198,6 +199,7 @@
     <string name="section_reminders">Reminders</string>
     <string name="empty_reminders">No reminders.\nOpen a note and choose ⋮ → Remind me.</string>
     <string name="reminder_title">Remind me</string>
+    <string name="reminder_not_allowed">Notifications for Cenotes are off, so it cannot remind you. Turn them on in Android\'s settings.</string>
     <string name="reminder_current">Now: %1$s</string>
     <string name="reminder_later">Later today</string>
     <string name="reminder_tomorrow">Tomorrow morning</string>

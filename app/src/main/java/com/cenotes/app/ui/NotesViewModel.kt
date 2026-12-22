@@ -1,5 +1,14 @@
 package com.cenotes.app.ui
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.Dispatchers
+import com.cenotes.app.data.NoteKeeper
+import com.cenotes.app.data.EditSession
+import com.cenotes.app.data.Draft
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
@@ -16,7 +25,6 @@ import com.cenotes.app.data.Note
 import com.cenotes.app.data.NoteDao
 import com.cenotes.app.data.NoteSort
 import com.cenotes.app.data.NoteVersion
-import com.cenotes.app.data.Reminder
 import com.cenotes.app.data.TrashDays
 import com.cenotes.app.ui.markdown.imageNames
 import com.cenotes.app.ui.markdown.markdownToPlainText
@@ -52,6 +60,12 @@ private data class Filter(
     val pinnedOnly: Boolean = false,
     val section: Section = Section.All,
 )
+
+/** How long the typing has to stop before the note is saved by itself. */
+private const val AutosaveMillis = 1_500L
+
+/** How long a picker opened from a protected note may take before the note closes anyway. */
+private const val AwayMillis = 5 * 60 * 1000L
 
 class NotesViewModel(private val app: CenotesApp) : ViewModel() {
     private val dao: NoteDao = app.database.noteDao()
@@ -191,104 +205,110 @@ class NotesViewModel(private val app: CenotesApp) : ViewModel() {
     // ---- Single note (editor) ----
 
     suspend fun load(id: Long): Note? = dao.get(id)
-    suspend fun labelIdsOf(noteId: Long): List<Long> = dao.labelIdsOf(noteId)
 
     /** The label a new note starts with: the one being viewed, if any. */
     fun labelForNewNote(): Long? = (filter.value.section as? Section.ByLabel)?.labelId
 
+    private val keeper = NoteKeeper(dao)
+
+    /** The notes open in the editor (one, or two for a moment while one takes the other's place), by the key of the opening. */
+    private val sessions = LinkedHashMap<String, EditSession>()
+
     /**
-     * Persists the editor's content. An empty note is not stored (and an existing one that was
-     * emptied is deleted). The edit time only moves when the text actually changed.
+     * The session of the editor [key]: the one it had (the device was turned, the window changed) or a new one, read from
+     * the database. [noteId] 0 is a new note, known by [uuid]; it may be stored already, if Android closed the app meanwhile.
      */
-    fun save(
-        original: Note?,
-        title: String,
-        content: String,
-        pinned: Boolean,
-        labelIds: List<Long>,
-        archived: Boolean,
-        color: Int,
-        reminder: Reminder,
-    ) {
-        // A note written while looking at "Protected" is protected from the start.
-        val lockNew = original == null && filter.value.section == Section.Locked
-        write {
-            val id = persist(original, title, content, pinned, labelIds, archived, color, reminder)
-            if (lockNew && id != null) dao.setLocked(listOf(id), true)
+    suspend fun openSession(key: String, noteId: Long, uuid: String): EditSession {
+        sessions[key]?.let { return it }
+        // Closed a moment ago and opened again: its last save has to be in first.
+        withTimeoutOrNull(3_000) { closing.toList().forEach { it.await() } }
+        // The same note still open in another editor (reopened from a widget): what is written there goes in first.
+        sessions.values.toList().forEach { other -> other.draft?.let { keeper.save(other, it, closing = false) } }
+        val note = if (noteId != 0L) dao.get(noteId) else dao.byUuid(uuid)
+        val session = EditSession(
+            uuid = note?.uuid ?: uuid,
+            lockNew = noteId == 0L && filter.value.section == Section.Locked,
+            base = note,
+            baseLabels = note?.let { dao.labelIdsOf(it.id) }.orEmpty(),
+        )
+        return sessions.getOrPut(key) { session }
+    }
+
+    /** Whether the editor [key] already has the note [id] on screen (a new note has its id once it is stored). */
+    fun isOpen(key: String?, id: Long): Boolean = key != null && sessions[key]?.base?.id == id
+
+    private var autosave: Job? = null
+
+    /** Last saves on their way. */
+    private val closing = java.util.concurrent.CopyOnWriteArrayList<CompletableDeferred<Unit>>()
+
+    /** What is on screen changed: kept at once, and saved when the typing stops for a moment. */
+    fun edited(session: EditSession, draft: Draft) {
+        val first = session.draft == null
+        session.draft = draft
+        if (first) return
+        autosave?.cancel()
+        autosave = viewModelScope.launch {
+            delay(AutosaveMillis)
+            val turn = session.nextTurn()
+            app.appScope.launch { keeper.save(session, draft, closing = false, turn = turn) }
         }
     }
 
+    /** The app leaves the screen: everything open is saved now, whatever Android does with the app afterwards. */
+    fun saveOpen() {
+        val open = sessions.values.mapNotNull { s -> s.draft?.let { Triple(s, it, s.nextTurn()) } }
+        if (open.isEmpty()) return
+        autosave?.cancel()
+        write { open.forEach { (session, draft, turn) -> keeper.save(session, draft, closing = false, turn = turn) } }
+    }
+
     /**
-     * "Delete" in the editor: what is on screen is saved first and then the note goes to the Trash, in one go (so
-     * the copy in the Trash has the latest text), with undo.
+     * The editor [key] is done with its note: the last save. [then] runs with the note's id, unless there is no note. A note
+     * that was emptied goes to the Trash, with undo.
      */
-    fun saveAndTrash(
-        original: Note?,
-        title: String,
-        content: String,
-        pinned: Boolean,
-        labelIds: List<Long>,
-        archived: Boolean,
-        color: Int,
-        reminder: Reminder,
-    ) {
+    fun closeSession(key: String, draft: Draft, then: suspend (Long) -> Unit = {}) {
+        val session = sessions.remove(key) ?: return
+        closing.removeAll { it.isCompleted }
+        session.open = false
+        session.draft = draft
+        autosave?.cancel()
+        val turn = session.nextTurn()
+        val saved = CompletableDeferred<Unit>().also { closing += it }
         write {
-            val id = persist(original, title, content, pinned, labelIds, archived, color, reminder) ?: return@write
-            dao.setTrashed(listOf(id), System.currentTimeMillis())
-            offerUndo(R.string.note_trashed, R.string.notes_trashed, 1) { dao.setTrashed(listOf(id), null) }
+            val outcome = try {
+                keeper.save(session, draft, closing = true, turn = turn)
+            } finally {
+                saved.complete(Unit)
+            }
+            val id = session.base?.id ?: return@write
+            when (outcome) {
+                NoteKeeper.Outcome.KEPT -> then(id)
+                NoteKeeper.Outcome.EMPTIED -> offerUndo(R.string.note_trashed, R.string.notes_trashed, 1) { dao.setTrashed(listOf(id), null) }
+                NoteKeeper.Outcome.NOTHING -> Unit
+            }
         }
     }
 
-    /** Stores the editor's content; returns the note's id, or null when the note was empty (and is gone). */
-    private suspend fun persist(
-        original: Note?,
-        title: String,
-        content: String,
-        pinned: Boolean,
-        labelIds: List<Long>,
-        archived: Boolean,
-        color: Int,
-        reminder: Reminder,
-    ): Long? {
-        if (title.isBlank() && content.isBlank()) {
-            original?.let { dao.deleteNotes(listOf(it.id)) }
-            return null
+    /** "Delete" in the editor: what is on screen is saved first and then the note goes to the Trash, with undo. */
+    fun closeAndTrash(key: String, draft: Draft) = closeSession(key, draft) { id ->
+        dao.setTrashed(listOf(id), System.currentTimeMillis())
+        offerUndo(R.string.note_trashed, R.string.notes_trashed, 1) { dao.setTrashed(listOf(id), null) }
+    }
+
+    /**
+     * Pictures picked for the note of [session]. They are copied in the app's own scope: leaving the note before they are
+     * all in does not lose them. [show] puts them in the editor; once it is gone they go at the end of the stored note.
+     */
+    fun importImages(session: EditSession, uris: List<Uri>, show: (names: List<String>) -> Unit) {
+        app.appScope.launch {
+            val names = importImages(uris)
+            val shown = withContext(Dispatchers.Main) { session.open.also { if (it) show(names) } }
+            if (shown || names.isEmpty()) return@launch
+            val draft = session.draft ?: return@launch
+            val lines = names.joinToString("\n\n") { "![${if (names.size > 1) "small" else ""}]($it)" }
+            write { keeper.save(session, draft.copy(content = listOf(draft.content, lines).filter { it.isNotBlank() }.joinToString("\n\n")), closing = true) }
         }
-        if (original == null) {
-            val id = dao.insert(
-                Note(
-                    title = title, content = content, pinned = pinned, archived = archived, color = color,
-                    reminderAt = reminder.at, reminderRepeat = reminder.repeat.ordinal,
-                    placeId = reminder.placeId, placeLeave = reminder.placeLeave,
-                ),
-            )
-            dao.setLabels(id, labelIds)
-            return id
-        }
-        val textChanged = original.title != title || original.content != content
-        // History: the text as it was before this edit, with the time it was written.
-        if (textChanged) dao.addVersion(NoteVersion(noteId = original.id, title = original.title, content = original.content, savedAt = original.updatedAt))
-        if (textChanged ||original.pinned != pinned || original.archived != archived || original.color != color ||
-            original.reminderAt != reminder.at || original.reminderRepeat != reminder.repeat.ordinal ||
-            original.placeId != reminder.placeId || original.placeLeave != reminder.placeLeave
-        ) {
-            dao.update(
-                original.copy(
-                    title = title,
-                    content = content,
-                    pinned = pinned,
-                    archived = archived,
-                    color = color,
-                    reminderAt = reminder.at,
-                    reminderRepeat = reminder.repeat.ordinal,
-                    placeId = reminder.placeId,
-                    placeLeave = reminder.placeLeave,
-                    updatedAt = if (textChanged) System.currentTimeMillis() else original.updatedAt,
-                ),
-            )
-        }
-        if (dao.labelIdsOf(original.id).toSet() != labelIds.toSet()) dao.setLabels(original.id, labelIds)
-        return original.id
     }
 
     // ---- Places ----
@@ -312,10 +332,17 @@ class NotesViewModel(private val app: CenotesApp) : ViewModel() {
     /** Earlier versions of a note, the latest first (⋮ → History). */
     suspend fun versionsOf(noteId: Long): List<NoteVersion> = dao.versionsOf(noteId)
 
-    /** Before an earlier version replaces what is on screen, what is on screen goes to the history too (so it can come back). */
-    fun keepVersion(noteId: Long, title: String, content: String) {
-        if (noteId == 0L) return
-        write { dao.addVersion(NoteVersion(noteId = noteId, title = title, content = content, savedAt = System.currentTimeMillis())) }
+    /**
+     * An earlier version is about to replace what is on screen ([draft]): that is saved, and counts as an earlier version
+     * itself from now on (so it can come back).
+     */
+    fun beforeRestoring(session: EditSession, draft: Draft) {
+        autosave?.cancel()
+        val turn = session.nextTurn()
+        app.appScope.launch {
+            keeper.save(session, draft, closing = false, turn = turn)
+            session.inHistory = false
+        }
     }
 
     /** Whether the list can be reordered by dragging (Settings → Notes → By hand, outside the Trash and Reminders). */
@@ -338,12 +365,11 @@ class NotesViewModel(private val app: CenotesApp) : ViewModel() {
         if (changes.isNotEmpty()) write { dao.setPositions(changes.toMap()) }
     }
 
-    /** Archiving from the editor: the list then offers "Deshacer". */
-    fun noteArchived(noteId: Long, archived: Boolean) {
-        if (noteId == 0L) return
-        val (one, many) = if (archived) R.string.archived_one to R.string.archived_many
+    /** Archiving (or taking out of the archive) from the editor closes the note, with undo. */
+    fun closeArchived(key: String, draft: Draft) = closeSession(key, draft) { id ->
+        val (one, many) = if (draft.archived) R.string.archived_one to R.string.archived_many
         else R.string.unarchived_one to R.string.unarchived_many
-        offerUndo(one, many, 1) { dao.setArchived(listOf(noteId), !archived) }
+        offerUndo(one, many, 1) { dao.setArchived(listOf(id), !draft.archived) }
     }
 
     // ---- Bulk actions on the selection ----
@@ -378,6 +404,21 @@ class NotesViewModel(private val app: CenotesApp) : ViewModel() {
 
     fun unlock() { _unlocked.value = true }
 
+    /** When the user went to pick a picture, take a photo, dictate or share from a note: that is not leaving Cenotes. */
+    private var awayFor: Long? = null
+
+    fun goingAway() { awayFor = android.os.SystemClock.elapsedRealtime() }
+
+    /** Cenotes left the screen: the protected notes close, unless it is only for a picker of its own. */
+    fun leftScreen() { if (awayFor == null) lock() }
+
+    /** Back on the screen. A picker left open for long was a way out after all. */
+    fun backOnScreen() {
+        val since = awayFor ?: return
+        awayFor = null
+        if (android.os.SystemClock.elapsedRealtime() - since > AwayMillis) lock()
+    }
+
     fun lock() {
         _unlocked.value = false
         if (filter.value.section == Section.Locked) clearSelection()
@@ -393,23 +434,10 @@ class NotesViewModel(private val app: CenotesApp) : ViewModel() {
     }
 
     /** "Protect" in the editor: what is on screen is saved first and then the note is protected (or not), with undo. */
-    fun saveAndLock(
-        original: Note?,
-        title: String,
-        content: String,
-        pinned: Boolean,
-        labelIds: List<Long>,
-        archived: Boolean,
-        color: Int,
-        reminder: Reminder,
-        locked: Boolean,
-    ) {
-        write {
-            val id = persist(original, title, content, pinned, labelIds, archived, color, reminder) ?: return@write
-            dao.setLocked(listOf(id), locked)
-            val (one, many) = if (locked) R.string.locked_one to R.string.locked_many else R.string.unlocked_one to R.string.unlocked_many
-            offerUndo(one, many, 1) { dao.setLocked(listOf(id), !locked) }
-        }
+    fun closeAndLock(key: String, draft: Draft, locked: Boolean) = closeSession(key, draft) { id ->
+        dao.setLocked(listOf(id), locked)
+        val (one, many) = if (locked) R.string.locked_one to R.string.locked_many else R.string.unlocked_one to R.string.unlocked_many
+        offerUndo(one, many, 1) { dao.setLocked(listOf(id), !locked) }
     }
 
     // ---- Trash ----

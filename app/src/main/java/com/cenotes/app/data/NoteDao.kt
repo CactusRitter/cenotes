@@ -47,12 +47,12 @@ abstract class NoteDao {
     @Query("SELECT * FROM notes WHERE reminderAt IS NOT NULL AND reminderAt <= :now AND trashedAt IS NULL")
     abstract suspend fun dueReminders(now: Long): List<Note>
 
-    /** The earliest reminder still to come, to wake up for it. */
-    @Query("SELECT MIN(reminderAt) FROM notes WHERE reminderAt IS NOT NULL AND trashedAt IS NULL")
-    abstract suspend fun nextReminder(): Long?
+    /** The earliest reminder after [after], to wake up for it. */
+    @Query("SELECT MIN(reminderAt) FROM notes WHERE reminderAt > :after AND trashedAt IS NULL")
+    abstract suspend fun nextReminder(after: Long): Long?
 
-    /** Contents of every note, Trash included (its images are kept until the note is gone for good). */
-    @Query("SELECT content FROM notes")
+    /** Contents of every note, Trash and history included (its images are kept until the note is gone for good). */
+    @Query("SELECT content FROM notes UNION ALL SELECT content FROM note_versions")
     abstract suspend fun allContents(): List<String>
 
     @Query("SELECT * FROM notes WHERE id = :id")
@@ -157,6 +157,9 @@ abstract class NoteDao {
     }
 
     // ---- History ----
+
+    @Query("SELECT COUNT(*) FROM note_versions")
+    abstract suspend fun versionCount(): Int
 
     /** Earlier versions of a note, the latest first. */
     @Query("SELECT * FROM note_versions WHERE noteId = :noteId ORDER BY savedAt DESC, id DESC")
