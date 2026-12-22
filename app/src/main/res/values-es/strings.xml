@@ -179,8 +179,6 @@
     <string name="pane_empty">Elige una nota para verla aquí.</string>
     <string name="list_side_title">Lista de notas</string>
     <string name="list_side_body">En tabletas, el lado donde va la lista. Con la lista a la derecha, el botón flotante pasa a la izquierda.</string>
-    <string name="list_side_left">Izquierda</string>
-    <string name="list_side_right">Derecha</string>
     <string name="sort_manual">A mano</string>
     <string name="sort_manual_body">Mantén pulsada una nota y arrástrala a donde quieras.</string>
     <string name="history">Historial</string>

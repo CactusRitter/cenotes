@@ -4,6 +4,10 @@ Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.
 
 ## Sin publicar
 
+- Con el orden «A mano», mantener pulsada una nota la deja seleccionada siempre. Antes se desmarcaba al levantar el dedo si estaba muy quieto o si se movía un poco.
+- Tableta: los botones y las barras de la lista vuelven a ser de cristal, no de un color liso, y «Lista de notas» en Apariencia es una tarjeta suelta, como en Cemail.
+- Diseño Brutalista: la sombra de los botones de arriba es cuadrada, como el botón, y no redonda. En los demás diseños esa sombra ya no se corta en círculo.
+
 ## 3.4.0 — 2026-12-22
 - Ajustes: las tarjetas dejan ver el fondo, como en el resto de la app, y los botones para elegir tienen un borde que se nota. Las páginas largas siguen hasta el borde de abajo en vez de cortarse en seco.
 - Ajustes, igual en todas las apps: los mismos iconos en «Copia de seguridad» y «Diagnóstico», y los botones «Crear copia» y «Restaurar copia».

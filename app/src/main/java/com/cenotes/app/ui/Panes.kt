@@ -68,10 +68,14 @@ import kotlinx.coroutines.launch
  */
 val LocalSharedBackdrop = androidx.compose.runtime.compositionLocalOf { false }
 
-/** A screen's background: the glass background, or nothing on the shared one (see [LocalSharedBackdrop]). */
+/**
+ * A screen's background: the glass background, or nothing on the shared one (see [LocalSharedBackdrop]). [blurred]: the
+ * floating glass of the screen blurs it, so on the shared one it paints its part of it again (blurring nothing looks solid).
+ */
 @Composable
-fun ScreenBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    if (LocalSharedBackdrop.current) Box(modifier.fillMaxSize(), content = content)
+fun ScreenBackground(modifier: Modifier = Modifier, blurred: Boolean = false, content: @Composable BoxScope.() -> Unit) {
+    if (LocalSharedBackdrop.current && blurred) com.ce.kit.ui.glass.GlassBackground(modifier, wholeWindow = true, content = content)
+    else if (LocalSharedBackdrop.current) Box(modifier.fillMaxSize(), content = content)
     else com.ce.kit.ui.glass.GlassBackground(modifier, content = content)
 }
 

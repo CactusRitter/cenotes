@@ -17,7 +17,11 @@ import androidx.compose.ui.unit.toSize
  * ordered separately (a card only swaps places with cards of its own group).
  */
 @Stable
-class CardReorder(private val grid: LazyStaggeredGridState) {
+class CardReorder(
+    private val grid: LazyStaggeredGridState,
+    /** How far (px) the finger must go for a held card to count as moved: a finger trembles, and more so when it is lifted. */
+    private val moveSlop: Float,
+) {
     /** The note being dragged, or null. */
     var dragId by mutableStateOf<Long?>(null)
         private set
@@ -47,7 +51,7 @@ class CardReorder(private val grid: LazyStaggeredGridState) {
 
     fun dragBy(amount: Offset, sameGroup: (Long, Long) -> Boolean) {
         drag += amount
-        if (drag.getDistance() > 24f) moved = true
+        if (drag.getDistance() > moveSlop) moved = true
         retarget(sameGroup)
     }
 
@@ -104,7 +108,7 @@ class CardReorder(private val grid: LazyStaggeredGridState) {
         val result = order
         dragId = null
         drag = Offset.Zero
-        if (!moved || result == null || result == original) {
+        if (result == null || result == original) {
             order = null
             return null
         }
@@ -122,6 +126,6 @@ class CardReorder(private val grid: LazyStaggeredGridState) {
         if (dragId == null) order = null
     }
 
-    /** Whether the card was really moved (not only held), once let go. */
-    val wasMoved: Boolean get() = moved
+    /** Whether the card was really moved (not only held). Ask before [end]. */
+    val wasMoved: Boolean get() = moved || order != original
 }

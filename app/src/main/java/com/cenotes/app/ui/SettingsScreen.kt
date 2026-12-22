@@ -160,17 +160,12 @@ private fun AppearancePage(settings: AppSettings, repo: SettingsRepository, onAc
             override fun setTransparency(percent: Int) = repo.setTransparency(percent)
         }
     }
-    KitAppearancePage(settings, actions) {
-        // Which side the note list goes on: only where there are two panes (tablets, open foldables), not on phones.
-        if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= TWO_PANE_MIN_WIDTH) SettingsCard {
-            Text(stringResource(R.string.list_side_title), style = MaterialTheme.typography.titleSmall)
-            Text(stringResource(R.string.list_side_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChoiceChip(stringResource(R.string.list_side_left), !settings.listOnRight) { repo.setListOnRight(false) }
-                ChoiceChip(stringResource(R.string.list_side_right), settings.listOnRight) { repo.setListOnRight(true) }
-            }
-        }
-    }
+    KitAppearancePage(settings, actions, extra = {
+        // Which side the note list goes on: the kit shows it only where there are two panes (tablets), not on phones.
+        com.ce.kit.ui.settings.SideChoiceCard(
+            stringResource(R.string.list_side_title), stringResource(R.string.list_side_body), settings.listOnRight, repo::setListOnRight,
+        )
+    })
 }
 
 // --- Label colours ---

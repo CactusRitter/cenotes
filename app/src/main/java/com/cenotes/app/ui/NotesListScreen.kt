@@ -199,7 +199,8 @@ fun NotesListScreen(
             onScrollKey(listKey)
         }
     }
-    val reorder = remember(gridState) { CardReorder(gridState) }
+    val moveSlop = with(LocalDensity.current) { 32.dp.toPx() }
+    val reorder = remember(gridState, moveSlop) { CardReorder(gridState, moveSlop) }
     val haptics = LocalHapticFeedback.current
     val latestNotes by rememberUpdatedState(notes)
     // A card only swaps places with cards of its own group (pinned or not).
@@ -282,7 +283,7 @@ fun NotesListScreen(
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides direction, com.ce.kit.ui.glass.LocalHazeState provides hazeState) {
         Box(Modifier.fillMaxSize()) {
             // Everything in here is what the floating glass blurs.
-            ScreenBackground(Modifier.hazeSource(hazeState, zIndex = com.ce.kit.ui.glass.GlassLayers.BACKGROUND)) {}
+            ScreenBackground(Modifier.hazeSource(hazeState, zIndex = com.ce.kit.ui.glass.GlassLayers.BACKGROUND), blurred = true) {}
             // Sibling, not child, of the background source: glass cards inside the content blur the background, and blurring an ancestor node crashes hwui (SIGSEGV).
 
             Box(Modifier.fillMaxSize().hazeSource(hazeState, zIndex = com.ce.kit.ui.glass.GlassLayers.CONTENT)) {
@@ -356,7 +357,14 @@ fun NotesListScreen(
                                 placeName = item.note.placeId?.let { pid -> places.firstOrNull { it.id == pid }?.name },
                                 // While selecting, a tap adds/removes; otherwise it opens the note.
                                 // In the Trash a note is not opened: a tap picks it, to restore it or delete it for good.
-                                onClick = { if (selecting || section == Section.Trash) viewModel.toggleSelected(id) else onOpenNote(id) },
+                                onClick = {
+                                    when {
+                                        // Sorted by hand, lifting the finger that has just selected the card counts as a tap too: it must not undo it.
+                                        reorder.dragId == id -> Unit
+                                        selecting || section == Section.Trash -> viewModel.toggleSelected(id)
+                                        else -> onOpenNote(id)
+                                    }
+                                },
                                 // Sorted by hand, holding a card selects it as always, and moving the finger then drags it.
                                 onLongClick = if (canReorder) null else ({ viewModel.toggleSelected(id) }),
                                 modifier = Modifier

@@ -5,7 +5,6 @@ import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.launch
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -57,24 +56,13 @@ class MainActivity : FragmentActivity() {
     @OptIn(ExperimentalSharedTransitionApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         // After a rotation the intent was already handled; only a fresh start acts on it.
         if (savedInstanceState == null) pendingAction = LaunchAction.from(intent)
         val app = application as CenotesApp
         val repo = app.settings
         setContent {
             val settings by repo.state.collectAsStateWithLifecycle()
-            // Light or dark chosen in Settings (not the phone's): the clock and icons of the system bars follow it.
-            val darkBars = settings.skin.darkBars(settings.isDarkNow())
-            LaunchedEffect(darkBars) {
-                val transparent = android.graphics.Color.TRANSPARENT
-                val style = if (darkBars) {
-                    androidx.activity.SystemBarStyle.dark(transparent)
-                } else {
-                    androidx.activity.SystemBarStyle.light(transparent, transparent)
-                }
-                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
-            }
+            com.ce.kit.ui.CeSystemBars(settings)
             // Once or twice a day (Updates skips earlier asks by itself): is there a newer Cenotes on GitHub?
             LaunchedEffect(settings.checkUpdates) {
                 if (settings.checkUpdates) runCatching { app.updates.check() }

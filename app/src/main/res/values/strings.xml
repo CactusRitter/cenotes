@@ -181,8 +181,6 @@
     <string name="pane_empty">Choose a note to see it here.</string>
     <string name="list_side_title">Note list</string>
     <string name="list_side_body">On tablets, the side the list goes on. With the list on the right, the floating button moves to the left.</string>
-    <string name="list_side_left">Left</string>
-    <string name="list_side_right">Right</string>
     <string name="sort_manual">By hand</string>
     <string name="sort_manual_body">Hold a note and drag it to where you want it.</string>
     <string name="history">History</string>
