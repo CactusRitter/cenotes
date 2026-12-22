@@ -58,7 +58,7 @@ class BackupTest {
 
     @Test fun everythingOfANoteComesBack() = runBlocking {
         val old = Phone()
-        val place = old.dao.insertPlace(Place(name = "Súper", latitude = 47.07, longitude = 15.43))
+        val place = old.dao.insertPlace(Place(name = "Súper", latitude = 40.4, longitude = -3.7))
         val label = old.dao.labelIdFor("Casa").also { old.dao.setLabelColor(it, 0xFF112233.toInt()) }
         old.dao.labelIdFor("Sin notas")
         val note = Note(
@@ -78,7 +78,7 @@ class BackupTest {
         assertEquals(listOf(1, 0, 0, 1), listOf(r.added, r.skipped, r.updated, r.images))
         val back = new.dao.all().single()
         assertEquals(note.copy(id = back.id, placeId = back.placeId), back)
-        assertEquals(Triple("Súper", 47.07, 15.43), new.dao.places().single().let { Triple(it.name, it.latitude, it.longitude) })
+        assertEquals(Triple("Súper", 40.4, -3.7), new.dao.places().single().let { Triple(it.name, it.latitude, it.longitude) })
         assertEquals(new.dao.places().single().id, back.placeId)
         assertEquals(listOf("Casa" to 0xFF112233.toInt(), "Sin notas" to 0), new.dao.labels().map { it.name to it.color })
         assertEquals(1, new.dao.labelIdsOf(back.id).size)
