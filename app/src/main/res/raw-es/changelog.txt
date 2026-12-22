@@ -1,3 +1,8 @@
+## 3.5.0
+- Con las notas ordenadas a mano, mantener pulsada una nota la deja siempre seleccionada. Antes se desmarcaba muchas veces al levantar el dedo.
+- Tableta: los botones y las barras de la lista vuelven a ser de cristal, y el lado de la lista tiene su propia tarjeta en Apariencia.
+- Diseño Brutalista: la sombra de los botones de arriba es cuadrada, como el botón. En los demás diseños esa sombra ya no se corta en círculo.
+
 ## 3.4.0
 - El PDF de una nota se parece a la nota: títulos, negritas, enlaces, casillas, citas y código, sin los signos. Las fotos pequeñas van una al lado de otra.
 - Las notas vuelven tal como las dejaste: los bloques de código, las listas numeradas detrás de un desplegable y las fotos junto a él se quedan en su sitio.

@@ -1,3 +1,8 @@
+## 3.5.0
+- With the notes sorted by hand, holding a note always leaves it selected. Before, it was often deselected when you lifted your finger.
+- Tablet: the buttons and bars of the list are glass again, and the side of the list has its own card in Appearance.
+- Brutalist look: the shadow of the buttons at the top is square, like the button. In the other looks that shadow is no longer cut into a circle.
+
 ## 3.4.0
 - The PDF of a note looks like the note: headings, bold, links, checkboxes, quotes and code, without the marks. Small photos go side by side.
 - Notes come back exactly as you left them: code blocks, numbered lists after a collapsible block and photos next to one are kept in place.

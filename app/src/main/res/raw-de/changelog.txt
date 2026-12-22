@@ -1,3 +1,8 @@
+## 3.5.0
+- Bei von Hand sortierten Notizen bleibt eine Notiz nach langem Drücken immer ausgewählt. Vorher ging die Auswahl beim Loslassen oft verloren.
+- Tablet: Die Knöpfe und Leisten der Liste sind wieder aus Glas, und die Seite der Liste hat unter „Aussehen“ eine eigene Karte.
+- Design „Brutalist“: Der Schatten der Knöpfe oben ist eckig wie der Knopf. In den anderen Designs wird dieser Schatten nicht mehr rund abgeschnitten.
+
 ## 3.4.0
 - Das PDF einer Notiz sieht aus wie die Notiz: Überschriften, Fettdruck, Links, Kästchen, Zitate und Code, ohne die Zeichen. Kleine Fotos stehen nebeneinander.
 - Notizen kommen genau so zurück, wie du sie verlassen hast: Codeblöcke, nummerierte Listen nach einem Aufklappblock und Fotos daneben bleiben an ihrem Platz.
