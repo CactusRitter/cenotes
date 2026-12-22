@@ -49,6 +49,9 @@ class Backup(
      */
     data class ImportResult(val added: Int, val skipped: Int, val images: Int, val updated: Int = 0, val kept: Int = 0, val settingsRestored: Boolean = false, val notesRestored: Boolean = false, val damaged: Boolean = false)
 
+    /** Whether a backup would carry protected notes (the file is not encrypted: it asks for the phone's lock first). */
+    suspend fun hasProtected(): Boolean = withContext(Dispatchers.IO) { dao.all().any { it.locked } }
+
     // ---- Export ----
 
     /**
@@ -175,6 +178,8 @@ class Backup(
                             if (BackupFormat.SafeName.matches(name)) {
                                 val f = images.file(name)
                                 if (!f.exists()) {
+                                    // However many pictures the file carries, the phone is never filled up.
+                                    if (images.dir.usableSpace < MinFreeBytes) throw IOException("no room for more pictures")
                                     try {
                                         f.outputStream().use { out -> BackupFormat.copyLimited(zip, out) }
                                     } catch (e: IOException) {
@@ -292,6 +297,8 @@ class Backup(
         const val NotesEntry = "notes.json"
         const val SettingsEntry = BackupFormat.SETTINGS
         const val ImagesDir = "images/"
+        /** Room that is always left on the phone when a backup brings pictures. */
+        private const val MinFreeBytes = 300L * 1024 * 1024
         const val ContentNotes = "notes"
         const val ContentSettings = "settings"
         /** 1 = notes only (0.7); 2 = + labels and archive (0.8); 3 = + label colours (0.9); 4 = + note colour and creation date (0.12); 5 = + reminders (0.13); 6 = + protected notes (0.14); 7 = + order by hand (0.16); 8 = + reminders at a place (0.17); 9 = + uuid and modifiedAt per note and notes deleted for good (next version). Only 9 is imported. The Trash and the history of each note are not exported. */

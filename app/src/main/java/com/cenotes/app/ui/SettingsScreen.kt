@@ -338,7 +338,20 @@ private fun rememberBackupUi(backup: Backup, onNotesImported: () -> Unit, onSett
     val notes = androidx.compose.runtime.rememberUpdatedState(onNotesImported)
     val settings = androidx.compose.runtime.rememberUpdatedState(onSettingsRestored)
     val ops = remember(backup) { CenotesBackupOps(backup, resources, { notes.value() }, { settings.value() }) }
-    return rememberBackupController(ops, backupSections, backupTexts)
+    val controller = rememberBackupController(ops, backupSections, backupTexts)
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val activity = androidx.activity.compose.LocalActivity.current as? androidx.fragment.app.FragmentActivity
+    // The protected notes go into the file as they are written: the same lock as to read them, and a word about it.
+    controller.beforeCreate = { chosen, goOn ->
+        scope.launch {
+            if (NOTES in chosen && activity != null && backup.hasProtected() && Unlock.available(activity)) {
+                Unlock.ask(activity, resources.getString(R.string.unlock_title), resources.getString(R.string.backup_protected_body), goOn)
+            } else {
+                goOn()
+            }
+        }
+    }
+    return controller
 }
 
 // --- Updates ---

@@ -21,7 +21,8 @@ import kotlin.math.roundToInt
 class ImageStore(private val context: Context) {
     val dir: File = File(context.filesDir, "images").apply { mkdirs() }
 
-    fun file(name: String) = File(dir, name)
+    /** Only plain names: a text that came from elsewhere can say `![](../…)`, and that must not lead out of the folder. */
+    fun file(name: String) = File(dir, if (com.ce.kit.backup.BackupFormat.SafeName.matches(name) && name.any { it != '.' }) name else "-")
 
     /** Copies (and shrinks) a picked or captured picture into the app. Returns its file name. */
     suspend fun import(uri: Uri): String? = withContext(Dispatchers.IO) {

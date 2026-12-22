@@ -133,7 +133,7 @@ class SettingsRepository(context: Context) {
 
     /** Applies typed settings made by [exportValues]; secret-looking keys are ignored even if a file carries them. */
     fun importValues(values: JSONObject) {
-        PrefsBackup.import(prefs, values)
+        PrefsBackup.importChecked(prefs, values) { read() }
         _state.value = read()
     }
 

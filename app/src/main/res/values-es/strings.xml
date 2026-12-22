@@ -249,4 +249,5 @@
     <string name="settings_section_diagnostics">Diagnóstico</string>
     <string name="settings_row_diagnostics_body">Registro de actividad y último error</string>
     <string name="settings_version">Versión %1$s</string>
+    <string name="backup_protected_body">La copia lleva tus notas protegidas y el archivo no va cifrado: quien lo abra podrá leerlas.</string>
 </resources>

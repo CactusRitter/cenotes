@@ -149,7 +149,8 @@ class NotesViewModel(private val app: CenotesApp) : ViewModel() {
                 }
             }
             .filter { !f.pinnedOnly || it.pinned }
-            .filter { term.isEmpty() || it.title.contains(term, true) || it.content.contains(term, true) }
+            // A protected note in the Trash is not found by its words: that alone would tell what it says.
+            .filter { term.isEmpty() || (!it.locked || f.section == Section.Locked) && (it.title.contains(term, true) || it.content.contains(term, true)) }
             .map { NoteItem(it, labelsOf[it.id].orEmpty()) }
             .toList()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

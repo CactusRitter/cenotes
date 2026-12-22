@@ -21,7 +21,7 @@ Rutas relativas a `app/src/main/java/com/cenotes/app/`. Lo compartido: `CeKit/do
 - 2 widgets (widget/NotesWidgets.kt), 3 atajos, tile «Nota nueva» (NewNoteTile.kt)
 
 ## Ajustes y datos
-- Apariencia (kit) y colores de etiquetas; copia .zip manual (data/Backup.kt); Diagnóstico y actualizaciones (kit)
+- Apariencia (kit) y colores de etiquetas; copia .zip manual (data/Backup.kt), que con notas protegidas pide el bloqueo del móvil y avisa de que no va cifrada; copia de Android solo si va cifrada (res/xml/data_extraction_rules.xml); Diagnóstico y actualizaciones (kit)
 - Sin cuentas ni sincronización: el dispositivo es el original
 
 ## No tiene

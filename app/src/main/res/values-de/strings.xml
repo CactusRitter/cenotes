@@ -247,4 +247,5 @@
     <string name="settings_section_diagnostics">Diagnose</string>
     <string name="settings_row_diagnostics_body">Aktivitätsprotokoll und letzter Fehler</string>
     <string name="settings_version">Version %1$s</string>
+    <string name="backup_protected_body">Die Sicherung enthält deine geschützten Notizen, und die Datei ist nicht verschlüsselt: Wer sie öffnet, kann sie lesen.</string>
 </resources>

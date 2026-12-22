@@ -102,6 +102,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -422,6 +423,8 @@ fun NoteEditorScreen(
     ScreenBackground(Modifier.noteSharedBounds(noteId, zIndex = 1f)) {
         Column(
             Modifier
+                // Not drawn while it closes for being protected: not even for an instant.
+                .drawWithContent { if (!locked || unlocked) drawContent() }
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()

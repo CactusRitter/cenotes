@@ -3,6 +3,14 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.z.apk`, sin reemplazar la anterior) y, desde la 0.11.0, también como *release* de GitHub (`vx.y.z`, con el APK), que es de donde la app avisa de versiones nuevas. Lo que ve el usuario en Ajustes → Actualizaciones está en `app/src/main/res/raw*/changelog.txt` (inglés, español y alemán).
 
 ## Sin publicar
+- Copia de seguridad: si hay notas protegidas, pide la huella o el bloqueo del móvil antes de crearla y avisa de que el archivo no va cifrado.
+- Una nota protegida que quedó abierta ya no se ve ni un instante al volver a Cenotes.
+- Buscar en la papelera ya no encuentra notas protegidas por lo que dicen.
+- La copia que hace Android de las notas (cuenta de Google o móvil nuevo) solo se sube si va cifrada con el bloqueo del móvil.
+- Imágenes: una nota con una ruta rara ya no puede salir de la carpeta de imágenes. Importar una copia enorme no llena el móvil.
+- Actualizaciones: antes de abrir el instalador se comprueba que el archivo es una versión más nueva de esta misma app, con su firma. Si no, se borra.
+- Copias de seguridad: un archivo dañado o manipulado ya no puede dejar la app sin arrancar.
+- Diagnóstico: el registro ya no guarda direcciones de correo ni trozos de contenido en los errores.
 
 ## 3.3.2 — 2026-12-22
 - Fuga de memoria: cada vez que abrías una nota, la lista anterior se quedaba en memoria y no se liberaba (cerca de 1 MB por nota). Tras abrir muchas, Android podía ralentizar o cerrar Cenotes. La lista sigue volviendo al mismo sitio.

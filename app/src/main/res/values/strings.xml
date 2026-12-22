@@ -253,4 +253,5 @@
     <string name="settings_section_diagnostics">Diagnostics</string>
     <string name="settings_row_diagnostics_body">Activity log and last error</string>
     <string name="settings_version">Version %1$s</string>
+    <string name="backup_protected_body">The backup carries your protected notes, and the file is not encrypted: whoever opens it can read them.</string>
 </resources>
