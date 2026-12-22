@@ -132,9 +132,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cenotes.app.R
 import com.cenotes.app.data.Note
+import com.ce.kit.ui.glass.ActionPill
+import com.ce.kit.ui.glass.PillAction
+import com.ce.kit.ui.glass.PageEnd
+import com.ce.kit.ui.glass.PillCardOverlap
+import com.ce.kit.ui.glass.PillFadeBottom
+import com.ce.kit.ui.glass.PillHiddenBottom
+import com.ce.kit.ui.glass.endingAbovePill
+import com.ce.kit.ui.glass.pageEnd
+import com.ce.kit.ui.glass.trimBottom
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.unit.Density
+import kotlinx.coroutines.delay
 import com.ce.kit.ui.glass.GlassIconButton
 import com.ce.kit.ui.glass.GlassKind
-import com.ce.kit.ui.glass.GlassPill
 import com.ce.kit.ui.glass.PillIcon
 import com.ce.kit.ui.glass.glass
 import com.ce.kit.ui.glass.glassSpring
@@ -346,6 +360,26 @@ fun NoteEditorScreen(
 
     BackHandler { close() }
 
+    // Two bars share the bottom of the note and are never there together: writing in the text shows the formatting bar
+    // above the keyboard; otherwise the pill with the note's actions. The title has no formatting: with the keyboard up
+    // on it there is no bar at all.
+    val imeVisible = WindowInsets.isImeVisible
+    val focusManager = LocalFocusManager.current
+    var titleFocused by remember { mutableStateOf(false) }
+    var imeSeen by remember { mutableStateOf(false) }
+    // Hiding the keyboard (back, or its own button) ends the writing: the cursor goes and the actions come back. After a
+    // moment, because the keyboard may blink while the cursor moves from one line to another.
+    LaunchedEffect(imeVisible) {
+        if (imeVisible) {
+            imeSeen = true
+        } else if (imeSeen) {
+            delay(250)
+            imeSeen = false
+            focusManager.clearFocus()
+        }
+    }
+    val writing = editor.focused != null || (titleFocused && imeVisible)
+
     // Leaving the editor any other way (a widget or shortcut opens another note, the app is
     // closed) still saves. Not on rotation: the editor comes straight back with its state.
     val activity = LocalActivity.current
@@ -373,103 +407,65 @@ fun NoteEditorScreen(
             ) {
                 GlassIconButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), ::close)
                 Spacer(Modifier.weight(1f))
-                GlassPill(height = com.ce.kit.ui.glass.GlassButtonSize) {
-                    Box {
-                        PillIcon(ImageIcon, stringResource(R.string.add_image), { imageMenuOpen = true })
-                        ImageSourceMenu(
-                            expanded = imageMenuOpen,
-                            onDismiss = { imageMenuOpen = false },
-                            onGallery = { imageMenuOpen = false; openGallery() },
-                            onCamera = { imageMenuOpen = false; openCamera() },
+                Box {
+                    GlassIconButton(Icons.Filled.MoreVert, stringResource(R.string.more_options), { moreMenuOpen = true })
+                    GlassMenu(expanded = moreMenuOpen, onDismiss = { moreMenuOpen = false }) {
+                        GlassMenuItem(
+                            text = stringResource(R.string.reminder_title),
+                            icon = Icons.Filled.Notifications,
+                            onClick = { moreMenuOpen = false; pickingReminder = true },
                         )
-                    }
-                    PillIcon(
-                        if (pinned) Icons.Filled.Star else StarBorderIcon,
-                        stringResource(if (pinned) R.string.unpin else R.string.pin),
-                        onClick = { pinned = !pinned },
-                        selected = pinned,
-                    )
-                    // No highlighted background (it looked like a stray tap). Without labels the icon is
-                    // hollow and plain, like the star; with labels it is filled in the first label's
-                    // colour. The shape alone tells them apart, even if a label's colour matched the
-                    // plain icon colour.
-                    val firstLabel = allLabels.firstOrNull { it.id in labelIds }
-                    PillIcon(
-                        if (firstLabel == null) LabelOutlineIcon else LabelIcon,
-                        stringResource(R.string.labels),
-                        { pickingLabels = true },
-                        tintOverride = firstLabel?.let { labelColor(it) },
-                    )
-                    Box {
-                        PillIcon(Icons.Filled.MoreVert, stringResource(R.string.more_options), { moreMenuOpen = true })
-                        GlassMenu(expanded = moreMenuOpen, onDismiss = { moreMenuOpen = false }) {
+                        // Protect: the note leaves the list for "Protected" (it opens with the phone's lock), with undo.
+                        GlassMenuItem(
+                            text = stringResource(if (locked) R.string.unlock_note else R.string.lock_note),
+                            icon = if (locked) LockOpenIcon else Icons.Filled.Lock,
+                            onClick = {
+                                moreMenuOpen = false
+                                if (!locked && !Unlock.available(context)) {
+                                    snack.show(noLockText)
+                                } else if (!closed) {
+                                    closed = true
+                                    if (loaded) viewModel.saveAndLock(original, title, editor.toMarkdown(), pinned, labelIds, archived, color, Reminder(reminderAt, Repeat.of(reminderRepeat), placeId, placeLeave), !locked)
+                                    onClose()
+                                }
+                            },
+                        )
+                        GlassMenuItem(
+                            text = stringResource(R.string.note_color),
+                            icon = PaletteIcon,
+                            onClick = { moreMenuOpen = false; pickingColor = true },
+                        )
+                        // Earlier versions of the note, to get back something deleted by mistake.
+                        if (noteId != 0L) {
                             GlassMenuItem(
-                                text = stringResource(if (archived) R.string.unarchive else R.string.archive),
-                                icon = if (archived) UnarchiveIcon else ArchiveIcon,
-                                onClick = { moreMenuOpen = false; toggleArchived() },
-                            )
-                            GlassMenuItem(
-                                text = stringResource(R.string.reminder_title),
-                                icon = Icons.Filled.Notifications,
-                                onClick = { moreMenuOpen = false; pickingReminder = true },
-                            )
-                            // Protect: the note leaves the list for "Protected" (it opens with the phone's lock), with undo.
-                            GlassMenuItem(
-                                text = stringResource(if (locked) R.string.unlock_note else R.string.lock_note),
-                                icon = if (locked) LockOpenIcon else Icons.Filled.Lock,
+                                text = stringResource(R.string.history),
+                                icon = HistoryIcon,
                                 onClick = {
                                     moreMenuOpen = false
-                                    if (!locked && !Unlock.available(context)) {
-                                        snack.show(noLockText)
-                                    } else if (!closed) {
-                                        closed = true
-                                        if (loaded) viewModel.saveAndLock(original, title, editor.toMarkdown(), pinned, labelIds, archived, color, Reminder(reminderAt, Repeat.of(reminderRepeat), placeId, placeLeave), !locked)
-                                        onClose()
-                                    }
-                                },
-                            )
-                            GlassMenuItem(
-                                text = stringResource(R.string.note_color),
-                                icon = PaletteIcon,
-                                onClick = { moreMenuOpen = false; pickingColor = true },
-                            )
-                            // Earlier versions of the note, to get back something deleted by mistake.
-                            if (noteId != 0L) {
-                                GlassMenuItem(
-                                    text = stringResource(R.string.history),
-                                    icon = HistoryIcon,
-                                    onClick = {
-                                        moreMenuOpen = false
-                                        history = null
-                                        showHistory = true
-                                        scope.launch { history = viewModel.versionsOf(noteId) }
-                                    },
-                                )
-                            }
-                            GlassMenuItem(
-                                text = stringResource(R.string.export),
-                                icon = OpenInNewIcon,
-                                onClick = { moreMenuOpen = false; exporting = true },
-                            )
-                            GlassMenuItem(
-                                text = stringResource(R.string.share),
-                                icon = Icons.Filled.Share,
-                                onClick = { moreMenuOpen = false; share() },
-                            )
-                            // Goes to the Trash (with undo), so no question first, as in Google Keep.
-                            GlassMenuItem(
-                                text = stringResource(R.string.delete),
-                                icon = Icons.Filled.Delete,
-                                onClick = {
-                                    moreMenuOpen = false
-                                    if (!closed) {
-                                        closed = true
-                                        if (loaded) viewModel.saveAndTrash(original, title, editor.toMarkdown(), pinned, labelIds, archived, color, Reminder(reminderAt, Repeat.of(reminderRepeat), placeId, placeLeave))
-                                        onClose()
-                                    }
+                                    history = null
+                                    showHistory = true
+                                    scope.launch { history = viewModel.versionsOf(noteId) }
                                 },
                             )
                         }
+                        GlassMenuItem(
+                            text = stringResource(R.string.export),
+                            icon = OpenInNewIcon,
+                            onClick = { moreMenuOpen = false; exporting = true },
+                        )
+                        // Goes to the Trash (with undo), so no question first, as in Google Keep.
+                        GlassMenuItem(
+                            text = stringResource(R.string.delete),
+                            icon = Icons.Filled.Delete,
+                            onClick = {
+                                moreMenuOpen = false
+                                if (!closed) {
+                                    closed = true
+                                    if (loaded) viewModel.saveAndTrash(original, title, editor.toMarkdown(), pinned, labelIds, archived, color, Reminder(reminderAt, Repeat.of(reminderRepeat), placeId, placeLeave))
+                                    onClose()
+                                }
+                            },
+                        )
                     }
                 }
             }
@@ -479,17 +475,32 @@ fun NoteEditorScreen(
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .padding(bottom = 12.dp)
-                    .glass(LocalSkin.current.shape(RoundedCornerShape(CeRadius.card)), if (pinned) GlassKind.Pinned else GlassKind.Card)
-                    .noteTint(color),
+                    .padding(bottom = 12.dp),
             ) {
+                val scroll = rememberScrollState()
+                val cardShape = LocalSkin.current.shape(RoundedCornerShape(CeRadius.card))
+                // 1 with the pill over the card, 0 while writing (the card then has all its room).
+                val pillShare by animateFloatAsState(if (writing) 0f else 1f, glassSpring(), label = "pill")
+                val share = { pillShare.coerceIn(0f, 1f) }
+                val end: Density.() -> PageEnd = {
+                    val at = pageEnd(scroll.value.toFloat(), scroll.maxValue.toFloat(), PillHiddenBottom.toPx(), PillFadeBottom.toPx(), least = PillCardOverlap.toPx())
+                    PageEnd(at.trim * share(), at.fade * share(), 0f)
+                }
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .trimBottom { end().trim }
+                        .glass(cardShape, if (pinned) GlassKind.Pinned else GlassKind.Card)
+                        .noteTint(color),
+                )
                 Column(
                     Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .endingAbovePill(cardShape, end, hidden = { PillHiddenBottom * share() })
+                        .verticalScroll(scroll)
                         .padding(horizontal = 24.dp, vertical = 20.dp),
                 ) {
-                    TitleField(title, { title = it }, onNext = editor::focusFirst)
+                    TitleField(title, { title = it }, onNext = editor::focusFirst, onFocused = { titleFocused = it })
                     reminderAt?.let { at ->
                         Spacer(Modifier.height(10.dp))
                         ReminderChip(
@@ -534,6 +545,46 @@ fun NoteEditorScreen(
                             ),
                     )
                 }
+
+                // The main actions, over the end of the card like the ones of a message in Cemail.
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = !writing,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    enter = fadeIn(glassSpring()) + slideInVertically(glassSpring()) { it / 2 },
+                    exit = fadeOut(glassSpring()) + slideOutVertically(glassSpring()) { it / 2 },
+                ) {
+                    ActionPill {
+                        PillAction(ImageIcon, stringResource(R.string.pill_image), { imageMenuOpen = true }) {
+                            ImageSourceMenu(
+                                expanded = imageMenuOpen,
+                                onDismiss = { imageMenuOpen = false },
+                                onGallery = { imageMenuOpen = false; openGallery() },
+                                onCamera = { imageMenuOpen = false; openCamera() },
+                            )
+                        }
+                        PillAction(
+                            if (pinned) Icons.Filled.Star else StarBorderIcon,
+                            stringResource(if (pinned) R.string.pinned else R.string.pin),
+                            { pinned = !pinned },
+                            selected = pinned,
+                        )
+                        // Without labels the icon is hollow and plain, like the star; with labels it is filled in the first
+                        // label's colour. The shape alone tells them apart, even if a label's colour matched the plain one.
+                        val firstLabel = allLabels.firstOrNull { it.id in labelIds }
+                        PillAction(
+                            if (firstLabel == null) LabelOutlineIcon else LabelIcon,
+                            stringResource(R.string.labels),
+                            { pickingLabels = true },
+                            iconTint = firstLabel?.let { labelColor(it) },
+                        )
+                        PillAction(
+                            if (archived) UnarchiveIcon else ArchiveIcon,
+                            stringResource(if (archived) R.string.pill_unarchive else R.string.archive),
+                            { toggleArchived() },
+                        )
+                        PillAction(Icons.Filled.Share, stringResource(R.string.share), { share() })
+                    }
+                }
             }
 
             // Cursor on a link → a chip to open it (tapping the text itself keeps editing it).
@@ -561,6 +612,7 @@ fun NoteEditorScreen(
                     },
                     onImage = ::openGallery,
                     onDictate = ::dictate,
+                    onDone = { focusManager.clearFocus() },
                 )
             }
         }
@@ -692,7 +744,7 @@ private fun LinkChip(url: String) {
 }
 
 @Composable
-private fun TitleField(value: String, onChange: (String) -> Unit, onNext: () -> Unit) {
+private fun TitleField(value: String, onChange: (String) -> Unit, onNext: () -> Unit, onFocused: (Boolean) -> Unit) {
     val style = MaterialTheme.typography.headlineSmall.copy(
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurface,
@@ -705,7 +757,7 @@ private fun TitleField(value: String, onChange: (String) -> Unit, onNext: () -> 
         singleLine = true,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
         keyboardActions = KeyboardActions(onNext = { onNext() }),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().onFocusChanged { onFocused(it.isFocused) },
         decorationBox = { inner ->
             Box {
                 if (value.isEmpty()) {
@@ -1077,9 +1129,12 @@ private fun BlockField(
     )
 }
 
-/** Glass formatting bar that sits above the keyboard while a line is being edited. */
+/**
+ * Glass formatting bar that sits above the keyboard while a line is being edited. The tools scroll; at the end, always in
+ * sight, [onDone] stops writing and brings back the note's actions.
+ */
 @Composable
-private fun FormatToolbar(editor: BlockEditorState, onLink: () -> Unit, onImage: () -> Unit, onDictate: () -> Unit) {
+private fun FormatToolbar(editor: BlockEditorState, onLink: () -> Unit, onImage: () -> Unit, onDictate: () -> Unit, onDone: () -> Unit) {
     val focused = editor.focused
     val type = focused?.type
     val tools = rememberScrollState()
@@ -1090,67 +1145,71 @@ private fun FormatToolbar(editor: BlockEditorState, onLink: () -> Unit, onImage:
             .fillMaxWidth()
             .height(56.dp)
             .glass(CircleShape, GlassKind.Chrome, elevation = 10.dp)
-            .fadingSides(tools)
-            .horizontalScroll(tools)
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Speak instead of typing: Android's own speech recognition writes it where the cursor is.
-        ToolIcon(MicIcon, stringResource(R.string.dictate), false, onClick = onDictate)
-        ToolIcon(CheckBoxIcon, stringResource(R.string.fmt_checklist), type == BlockType.TASK) {
-            editor.toggleType(BlockType.TASK)
-        }
-        // Sub-tasks: only offered on list lines.
-        if (type in NestableTypes) {
-            ToolIcon(IndentIcon, stringResource(R.string.fmt_indent), false, enabled = editor.canIndent(focused)) {
-                editor.indentFocused()
-            }
-            ToolIcon(OutdentIcon, stringResource(R.string.fmt_outdent), false, enabled = (focused?.indent ?: 0) > 0) {
-                editor.outdentFocused()
-            }
-        }
-        ToolIcon(BulletListIcon, stringResource(R.string.fmt_bullets), type == BlockType.BULLET) {
-            editor.toggleType(BlockType.BULLET)
-        }
-        ToolIcon(NumberedListIcon, stringResource(R.string.fmt_numbered), type == BlockType.NUMBERED) {
-            editor.toggleType(BlockType.NUMBERED)
-        }
-        ToolText(
-            when (type) { BlockType.H1 -> "H1"; BlockType.H2 -> "H2"; BlockType.H3 -> "H3"; else -> "H" },
-            stringResource(R.string.fmt_heading),
-            selected = type == BlockType.H1 || type == BlockType.H2 || type == BlockType.H3,
-            fontWeight = FontWeight.Black,
-        ) { editor.cycleHeading() }
-        ToolText("B", stringResource(R.string.fmt_bold), fontWeight = FontWeight.Black) {
-            editor.editFocused { toggleEmphasis(it, bold = true) }
-        }
-        ToolText("I", stringResource(R.string.fmt_italic), fontStyle = FontStyle.Italic) {
-            editor.editFocused { toggleEmphasis(it, bold = false) }
-        }
-        ToolText("S", stringResource(R.string.fmt_strike), decoration = TextDecoration.LineThrough) {
-            editor.editFocused { toggleWrap(it, "~~") }
-        }
-        ToolIcon(LinkIcon, stringResource(R.string.fmt_link), false, onClick = onLink)
-        ToolIcon(ImageIcon, stringResource(R.string.add_image), false, onClick = onImage)
-        ToolText("</>", stringResource(R.string.fmt_code), monospace = true) {
-            editor.editFocused { toggleWrap(it, "`") }
-        }
-        ToolIcon(QuoteIcon, stringResource(R.string.fmt_quote), type == BlockType.QUOTE) {
-            editor.toggleType(BlockType.QUOTE)
-        }
-        // Collapsible block: the line becomes a title with an arrow; Enter writes inside it.
-        ToolIcon(
-            ToggleBlockIcon, stringResource(R.string.fmt_toggle), type == BlockType.TOGGLE,
-            enabled = type == BlockType.TOGGLE || (focused?.depth ?: 0) < MaxToggleDepth,
+        Row(
+            Modifier.weight(1f).fadingSides(tools).horizontalScroll(tools),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            editor.toggleType(BlockType.TOGGLE)
+            // Speak instead of typing: Android's own speech recognition writes it where the cursor is.
+            ToolIcon(MicIcon, stringResource(R.string.dictate), false, onClick = onDictate)
+            ToolIcon(CheckBoxIcon, stringResource(R.string.fmt_checklist), type == BlockType.TASK) {
+                editor.toggleType(BlockType.TASK)
+            }
+            // Sub-tasks: only offered on list lines.
+            if (type in NestableTypes) {
+                ToolIcon(IndentIcon, stringResource(R.string.fmt_indent), false, enabled = editor.canIndent(focused)) {
+                    editor.indentFocused()
+                }
+                ToolIcon(OutdentIcon, stringResource(R.string.fmt_outdent), false, enabled = (focused?.indent ?: 0) > 0) {
+                    editor.outdentFocused()
+                }
+            }
+            ToolIcon(BulletListIcon, stringResource(R.string.fmt_bullets), type == BlockType.BULLET) {
+                editor.toggleType(BlockType.BULLET)
+            }
+            ToolIcon(NumberedListIcon, stringResource(R.string.fmt_numbered), type == BlockType.NUMBERED) {
+                editor.toggleType(BlockType.NUMBERED)
+            }
+            ToolText(
+                when (type) { BlockType.H1 -> "H1"; BlockType.H2 -> "H2"; BlockType.H3 -> "H3"; else -> "H" },
+                stringResource(R.string.fmt_heading),
+                selected = type == BlockType.H1 || type == BlockType.H2 || type == BlockType.H3,
+                fontWeight = FontWeight.Black,
+            ) { editor.cycleHeading() }
+            ToolText("B", stringResource(R.string.fmt_bold), fontWeight = FontWeight.Black) {
+                editor.editFocused { toggleEmphasis(it, bold = true) }
+            }
+            ToolText("I", stringResource(R.string.fmt_italic), fontStyle = FontStyle.Italic) {
+                editor.editFocused { toggleEmphasis(it, bold = false) }
+            }
+            ToolText("S", stringResource(R.string.fmt_strike), decoration = TextDecoration.LineThrough) {
+                editor.editFocused { toggleWrap(it, "~~") }
+            }
+            ToolIcon(LinkIcon, stringResource(R.string.fmt_link), false, onClick = onLink)
+            ToolIcon(ImageIcon, stringResource(R.string.add_image), false, onClick = onImage)
+            ToolText("</>", stringResource(R.string.fmt_code), monospace = true) {
+                editor.editFocused { toggleWrap(it, "`") }
+            }
+            ToolIcon(QuoteIcon, stringResource(R.string.fmt_quote), type == BlockType.QUOTE) {
+                editor.toggleType(BlockType.QUOTE)
+            }
+            // Collapsible block: the line becomes a title with an arrow; Enter writes inside it.
+            ToolIcon(
+                ToggleBlockIcon, stringResource(R.string.fmt_toggle), type == BlockType.TOGGLE,
+                enabled = type == BlockType.TOGGLE || (focused?.depth ?: 0) < MaxToggleDepth,
+            ) {
+                editor.toggleType(BlockType.TOGGLE)
+            }
+            ToolIcon(CodeBlockIcon, stringResource(R.string.fmt_code_block), type == BlockType.CODE) {
+                editor.toggleType(BlockType.CODE)
+            }
+            ToolIcon(DividerIcon, stringResource(R.string.fmt_divider), false) {
+                editor.insertDivider()
+            }
         }
-        ToolIcon(CodeBlockIcon, stringResource(R.string.fmt_code_block), type == BlockType.CODE) {
-            editor.toggleType(BlockType.CODE)
-        }
-        ToolIcon(DividerIcon, stringResource(R.string.fmt_divider), false) {
-            editor.insertDivider()
-        }
+        PillIcon(Icons.Filled.Check, stringResource(R.string.done_writing), onDone, width = 48.dp, tintOverride = MaterialTheme.colorScheme.primary)
     }
 }
 

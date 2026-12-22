@@ -120,6 +120,9 @@
     <string name="archive">Archivieren</string>
     <string name="unarchive">Aus dem Archiv holen</string>
     <string name="more_options">Weitere Optionen</string>
+    <string name="pill_image">Bild</string>
+    <string name="pill_unarchive">Zurückholen</string>
+    <string name="done_writing">Schreiben beenden</string>
     <string name="archived_one">Notiz archiviert</string>
     <string name="archived_many">%1$d Notizen archiviert</string>
     <string name="unarchived_one">Notiz aus dem Archiv geholt</string>

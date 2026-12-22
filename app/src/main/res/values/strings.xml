@@ -123,6 +123,9 @@
     <string name="archive">Archive</string>
     <string name="unarchive">Move out of archive</string>
     <string name="more_options">More options</string>
+    <string name="pill_image">Image</string>
+    <string name="pill_unarchive">Unarchive</string>
+    <string name="done_writing">Finish writing</string>
     <string name="archived_one">Note archived</string>
     <string name="archived_many">%1$d notes archived</string>
     <string name="unarchived_one">Note moved out of archive</string>
