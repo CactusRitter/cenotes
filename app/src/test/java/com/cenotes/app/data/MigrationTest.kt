@@ -9,6 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.core.app.ApplicationProvider
+import com.cenotes.app.ui.markdown.BlockEditorState
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After
@@ -79,6 +80,21 @@ class MigrationTest {
         val diff = a.zip(b).filter { (x, y) -> x != y }.map { (x, y) -> x.split("|").zip(y.split("|")).withIndex().filter { it.value.first != it.value.second }.map { "field ${it.index}: ${it.value.first.take(40)} -> ${it.value.second.take(40)}" } }
         assertEquals("round trip differences", emptyList<List<String>>(), diff.take(3))
         assertEquals(a.size, b.size)
+    }
+
+    /** The editor shows every real note and writes it back without losing a word, and the same every time. */
+    @Test
+    fun realNotesGoThroughTheEditor() {
+        val notes = fixture().notes
+        fun words(text: String) = Regex("""[\p{L}\p{N}]+""").findAll(text).map { it.value }.toList()
+        val changed = notes.withIndex().filter { (i, n) ->
+            val once = BlockEditorState(n.content).toMarkdown()
+            // Only the number of the note: what it says is nobody's business.
+            assertTrue("note $i loses words", words(once) == words(n.content))
+            assertEquals("note $i changes again the second time", once.length, BlockEditorState(once).toMarkdown().length)
+            once != n.content
+        }
+        println("MigrationTest: ${notes.size} notes through the editor, ${changed.size} tidied a little")
     }
 
     // ---- Building an old database ----

@@ -223,8 +223,9 @@ class Backup(
         }
         // Colours only fill in labels that are still automatic; the phone's own choices win.
         root.optJSONObject("labelColors")?.let { colors ->
+            val byName = colors.keys().asSequence().associate { it.trim().lowercase() to colors.optInt(it, 0) }
             dao.labels().filter { it.color == 0 }.forEach { l ->
-                val c = colors.optInt(l.name, 0)
+                val c = byName[l.name.lowercase()] ?: 0
                 if (c != 0) dao.setLabelColor(l.id, c)
             }
         }

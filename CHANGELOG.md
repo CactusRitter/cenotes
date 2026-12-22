@@ -3,6 +3,15 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.z.apk`, sin reemplazar la anterior) y, desde la 0.11.0, también como *release* de GitHub (`vx.y.z`, con el APK), que es de donde la app avisa de versiones nuevas. Lo que ve el usuario en Ajustes → Actualizaciones está en `app/src/main/res/raw*/changelog.txt` (inglés, español y alemán).
 
 ## Sin publicar
+- Una línea que empieza con algo entre tres acentos graves (```así```) ya no convierte en código todo el resto de la nota al volver a abrirla.
+- Un bloque de código puede tener dentro otras marcas de código sin partirse al reabrir la nota.
+- Quitarle el formato a un bloque de código deja una línea por línea, como se ve; en una lista, cada línea es un elemento.
+- Una lista numerada que va detrás de un bloque desplegable empieza por su número y no sigue la cuenta del bloque.
+- Añadir fotos con el cursor en un desplegable cerrado ya no saca de él su última línea. Una línea divisoria debajo de un elemento plegado va detrás de lo que esconde.
+- «Deshacer» tras archivar desde una etiqueta ya no desarchiva las notas que estaban archivadas de antes.
+- Las casillas y fotos escritas dentro de un bloque de código son texto: no cuentan como tareas, no cambian al compartir y no se quitan de una copia sin imágenes.
+- Restaurar una copia respeta el color de una etiqueta aunque aquí se escriba con otras mayúsculas.
+- Interno: de 23 a 103 pruebas automáticas. Incluyen miles de sesiones de edición al azar que comprueban que no se pierde ninguna letra y que la nota vuelve igual que se veía.
 
 ## 3.3.3 — 2026-12-22
 - Copia de seguridad: si hay notas protegidas, pide la huella o el bloqueo del móvil antes de crearla y avisa de que el archivo no va cifrado.

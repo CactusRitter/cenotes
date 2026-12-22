@@ -42,7 +42,20 @@ fun firstImage(source: String): String? =
 
 /** The note without its image lines (for backups that leave pictures out). */
 fun withoutImages(source: String): String =
-    source.lines().filterNot { ImageRegex.matches(it) }.joinToString("\n")
+    linesWithCode(source).filterNot { (line, code) -> !code && ImageRegex.matches(line) }.joinToString("\n") { it.first }
+
+/** Every line of the note and whether it belongs to a block of code, where a checkbox or a picture is just text. */
+private fun linesWithCode(source: String): List<Pair<String, Boolean>> {
+    var opening: String? = null // the line that began the block of code being read
+    return source.lines().map { line ->
+        val inside = opening
+        when {
+            inside != null -> (line to true).also { if (closesFence(inside, line)) opening = null }
+            FenceRegex.matches(line) -> (line to true).also { opening = line }
+            else -> line to false
+        }
+    }
+}
 
 /** Plain text for widgets: no Markdown markers, checkboxes as ☐ / ☑, no images. */
 fun markdownToPlainText(source: String): String =
@@ -83,7 +96,7 @@ fun linkAt(text: String, cursor: Int): String? {
  * A checklist item. A folded item (one with sub-items that is shown closed) ends in an invisible HTML comment, which
  * Markdown viewers ignore; it is group 4 and never part of the text (group 3).
  */
-internal val TaskRegex = Regex("""^(\s*)[-*+]\s+\[([ xX])]\s?(.*?)(\s*<!--fold-->)?$""")
+internal val TaskRegex = Regex("""^(\s*)[-*+]\s+\[([ xX])]\s?(.*?)( ?<!--fold-->)?$""")
 
 /** Written at the end of a folded checklist item. */
 internal const val FoldMark = " <!--fold-->"
@@ -92,7 +105,20 @@ internal val NumberedRegex = Regex("""^(\s*)(\d+)([.)])\s+(.*)$""")
 internal val HeadingRegex = Regex("""^(#{1,6})\s+(.*)$""")
 internal val QuoteRegex = Regex("""^>\s?(.*)$""")
 internal val RuleRegex = Regex("""^\s*([-*_])(\s*\1){2,}\s*$""")
-internal val FenceRegex = Regex("""^\s*```.*$""")
+/** Starts a block of code. "```a``` b" is a line with some code in it, not the start of a block (it would take the rest of the note along). */
+internal val FenceRegex = Regex("""^\s*`{3,}[^`]*$""")
+
+private val FenceMarks = Regex("""^\s*(`{3,})\s*$""")
+
+/** Whether [line] ends the block of code that [opening] began: marks alone, and at least as many (code may have marks in it). */
+internal fun closesFence(opening: String, line: String): Boolean {
+    val marks = FenceMarks.matchEntire(line)?.groupValues?.get(1) ?: return false
+    return marks.length >= opening.trimStart().takeWhile { it == '`' }.length
+}
+
+/** The marks to write around [code]: three, or more when it has a line of them itself. */
+internal fun fenceFor(code: String): String =
+    "`".repeat(maxOf(3, code.lineSequence().maxOf { (FenceMarks.matchEntire(it)?.groupValues?.get(1)?.length ?: 0) + 1 }))
 
 /** A collapsible block, stored the standard way: `<details open>`, `<summary>Title</summary>`, its lines, `</details>`. */
 internal val DetailsOpenRegex = Regex("""^\s*<details(\s+open)?\s*>\s*$""", RegexOption.IGNORE_CASE)
@@ -131,7 +157,7 @@ fun parseMarkdown(source: String): List<MdBlock> {
         if (depth >= hiddenFrom) {
             if (FenceRegex.matches(line)) { // skip a whole code block, which may contain anything
                 i++
-                while (i < lines.size && !FenceRegex.matches(lines[i])) i++
+                while (i < lines.size && !closesFence(line, lines[i])) i++
             }
             i++
             continue
@@ -139,7 +165,7 @@ fun parseMarkdown(source: String): List<MdBlock> {
         if (FenceRegex.matches(line)) {
             val code = StringBuilder()
             i++
-            while (i < lines.size && !FenceRegex.matches(lines[i])) {
+            while (i < lines.size && !closesFence(line, lines[i])) {
                 if (code.isNotEmpty()) code.append('\n')
                 code.append(lines[i])
                 i++
@@ -178,8 +204,8 @@ data class TaskStats(val done: Int, val total: Int)
 fun taskStats(source: String): TaskStats {
     var done = 0
     var total = 0
-    source.lineSequence().forEach { line ->
-        TaskRegex.matchEntire(line)?.let {
+    linesWithCode(source).forEach { (line, code) ->
+        if (!code) TaskRegex.matchEntire(line)?.let {
             total++
             if (it.groupValues[2] != " ") done++
         }
@@ -189,10 +215,11 @@ fun taskStats(source: String): TaskStats {
 
 /** Plain text for sharing: drops the most noisy markers but keeps checkboxes readable. */
 fun markdownToShareText(source: String): String =
-    source.lines()
-        .filterNot { ImageRegex.matches(it) } // images are shared as files, not as text
-        .filterNot { DetailsOpenRegex.matches(it) || DetailsCloseRegex.matches(it) } // a collapsible block: just its title
-        .joinToString("\n") { line ->
+    linesWithCode(source)
+        .filterNot { (line, code) -> !code && ImageRegex.matches(line) } // images are shared as files, not as text
+        .filterNot { (line, code) -> !code && (DetailsOpenRegex.matches(line) || DetailsCloseRegex.matches(line)) } // a collapsible block: just its title
+        .joinToString("\n") { (line, code) ->
+            if (code) return@joinToString line
             SummaryRegex.matchEntire(line)?.let { return@joinToString "▸ " + it.groupValues[1] }
             TaskRegex.matchEntire(line)?.let {
                 it.groupValues[1] + (if (it.groupValues[2] == " ") "☐ " else "☑ ") + it.groupValues[3]

@@ -8,7 +8,6 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
-import android.net.Uri
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -81,51 +80,50 @@ fun ExportDialog(onPick: (ExportFormat) -> Unit, onDismiss: () -> Unit) {
 }
 
 /**
- * Writes the note as a file of [format] in the app's cache and returns the Android share sheet for it (to save it in
- * Drive or Files, or send it). Markdown keeps the note's own format and takes its pictures along as files; PDF lays
- * the text and pictures out on A4 pages; text is plain, with ☐/☑ for the checkboxes.
+ * Writes the note as a file of [format] in the app's cache, only the latest export is kept. Markdown keeps the note's own
+ * format and takes its pictures along as files (they follow it in the list); PDF lays the text and pictures out on A4
+ * pages; text is plain, with ☐/☑ for the checkboxes.
  */
+internal fun writeExport(context: Context, title: String, markdown: String, images: ImageStore, format: ExportFormat): List<File> {
+    val dir = File(context.cacheDir, "exports").apply {
+        deleteRecursively()
+        mkdirs()
+    }
+    val base = title.trim().ifEmpty { context.getString(R.string.untitled) }
+        .replace(Regex("""[\\/:*?"<>|\n\r]"""), " ").trim().take(60).ifEmpty { "Cenotes" }
+    return when (format) {
+        ExportFormat.TEXT -> {
+            val f = File(dir, "$base.txt")
+            f.writeText(listOf(title.trim(), markdownToShareText(markdown).trim()).filter { it.isNotEmpty() }.joinToString("\n\n"))
+            listOf(f)
+        }
+        ExportFormat.MARKDOWN -> {
+            val f = File(dir, "$base.md")
+            f.writeText((if (title.isNotBlank()) "# ${title.trim()}\n\n" else "") + markdown)
+            // The pictures go along under their own names, which is how the Markdown refers to them.
+            listOf(f) + imageNames(markdown).distinct().map(images::file).filter { it.exists() }
+        }
+        ExportFormat.PDF -> listOf(File(dir, "$base.pdf").also { writePdf(it, title, markdown, images) })
+    }
+}
+
+/** Exports the note ([writeExport]) and returns the Android share sheet for it (to save it in Drive or Files, or send it). */
 suspend fun exportNote(context: Context, title: String, markdown: String, images: ImageStore, format: ExportFormat): Intent =
     withContext(Dispatchers.IO) {
-        val dir = File(context.cacheDir, "exports").apply {
-            deleteRecursively() // only the latest export is kept
-            mkdirs()
-        }
-        val base = title.trim().ifEmpty { context.getString(R.string.untitled) }
-            .replace(Regex("""[\\/:*?"<>|\n\r]"""), " ").trim().take(60).ifEmpty { "Cenotes" }
-        fun uri(f: File): Uri = FileProvider.getUriForFile(context, "${context.packageName}.files", f)
-
-        val send = when (format) {
-            ExportFormat.TEXT -> {
-                val f = File(dir, "$base.txt")
-                f.writeText(listOf(title.trim(), markdownToShareText(markdown).trim()).filter { it.isNotEmpty() }.joinToString("\n\n"))
-                Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri(f))
+        val streams = writeExport(context, title, markdown, images, format).map { FileProvider.getUriForFile(context, "${context.packageName}.files", it) }
+        val send = if (streams.size > 1) {
+            Intent(Intent.ACTION_SEND_MULTIPLE).setType("*/*").putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(streams))
+        } else {
+            val type = when (format) {
+                ExportFormat.TEXT -> "text/plain"
+                ExportFormat.MARKDOWN -> "text/markdown"
+                ExportFormat.PDF -> "application/pdf"
             }
-            ExportFormat.MARKDOWN -> {
-                val f = File(dir, "$base.md")
-                f.writeText((if (title.isNotBlank()) "# ${title.trim()}\n\n" else "") + markdown)
-                // The pictures go along under their own names, which is how the Markdown refers to them.
-                val pictures = imageNames(markdown).map(images::file).filter { it.exists() }
-                if (pictures.isEmpty()) {
-                    Intent(Intent.ACTION_SEND).setType("text/markdown").putExtra(Intent.EXTRA_STREAM, uri(f))
-                } else {
-                    Intent(Intent.ACTION_SEND_MULTIPLE).setType("*/*")
-                        .putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList((listOf(f) + pictures).map(::uri)))
-                }
-            }
-            ExportFormat.PDF -> {
-                val f = File(dir, "$base.pdf")
-                writePdf(f, title, markdown, images)
-                Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, uri(f))
-            }
+            Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, streams.single())
         }
         // The files also go as ClipData, so the share sheet itself may read them (for its preview).
-        val streams = androidx.core.content.IntentCompat.getParcelableArrayListExtra(send, Intent.EXTRA_STREAM, Uri::class.java)
-            ?: listOfNotNull(androidx.core.content.IntentCompat.getParcelableExtra(send, Intent.EXTRA_STREAM, Uri::class.java))
-        if (streams.isNotEmpty()) {
-            send.clipData = android.content.ClipData.newRawUri(null, streams.first()).apply {
-                streams.drop(1).forEach { addItem(android.content.ClipData.Item(it)) }
-            }
+        send.clipData = android.content.ClipData.newRawUri(null, streams.first()).apply {
+            streams.drop(1).forEach { addItem(android.content.ClipData.Item(it)) }
         }
         Intent.createChooser(send.putExtra(Intent.EXTRA_SUBJECT, title).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null)
     }

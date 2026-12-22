@@ -378,10 +378,15 @@ class NotesViewModel(private val app: CenotesApp) : ViewModel() {
     fun archiveSelected(archive: Boolean) {
         val ids = takeSelection()
         if (ids.isEmpty()) return
-        write { dao.setArchived(ids, archive) }
-        val (one, many) = if (archive) R.string.archived_one to R.string.archived_many
-        else R.string.unarchived_one to R.string.unarchived_many
-        offerUndo(one, many, ids.size) { dao.setArchived(ids, !archive) }
+        write {
+            // A label shows archived notes too: those that already were are not touched, and undoing leaves them archived.
+            val changed = dao.getMany(ids).filter { it.archived != archive }.map { it.id }
+            if (changed.isEmpty()) return@write
+            dao.setArchived(changed, archive)
+            val (one, many) = if (archive) R.string.archived_one to R.string.archived_many
+            else R.string.unarchived_one to R.string.unarchived_many
+            offerUndo(one, many, changed.size) { dao.setArchived(changed, !archive) }
+        }
     }
 
     fun deleteSelected() = deleteIds(takeSelection())

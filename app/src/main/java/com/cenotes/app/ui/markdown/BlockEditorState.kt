@@ -47,6 +47,7 @@ class EditorBlock(
             if (new != kind) {
                 mark = ""
                 first = 0
+                collapsed = false // what was closed was the other kind of line
             }
             kind = new
         }
@@ -186,7 +187,7 @@ class BlockEditorState(markdown: String) {
                 val language = line.trim().trimStart('`').trim()
                 val code = mutableListOf<String>()
                 i++
-                while (i < lines.size && !FenceRegex.matches(lines[i])) code += lines[i++]
+                while (i < lines.size && !closesFence(line, lines[i])) code += lines[i++]
                 out += block(BlockType.CODE, code.joinToString("\n")).also { it.depth = depth; it.mark = language }
                 i++
                 continue
@@ -252,7 +253,7 @@ class BlockEditorState(markdown: String) {
             out += "</details>"
             open--
         }
-        for (b in blocks) {
+        for ((i, b) in blocks.withIndex()) {
             while (open > b.depth) close()
             if (b.type == BlockType.TOGGLE) {
                 counters.fill(0)
@@ -262,17 +263,17 @@ class BlockEditorState(markdown: String) {
                 open++
                 continue
             }
-            out += line(b, counters) +
+            out += line(b, counters, blocks.getOrNull(i - 1)) +
                 if (b.type == BlockType.TASK && b.collapsed && hasSubtasks(b)) FoldMark else ""
         }
         while (open > 0) close()
         return out.joinToString("\n").trimEnd('\n').let { if (it.isBlank()) "" else it }
     }
 
-    private fun line(b: EditorBlock, counters: IntArray): String {
+    private fun line(b: EditorBlock, counters: IntArray, before: EditorBlock?): String {
             val text = b.value.text
             val pad = "  ".repeat(b.indent)
-            count(b, counters)
+            count(b, counters, before)
             return when (b.type) {
                 BlockType.PARAGRAPH -> text
                 BlockType.H1 -> "# $text"
@@ -282,7 +283,7 @@ class BlockEditorState(markdown: String) {
                 BlockType.BULLET -> "$pad${b.mark.ifEmpty { "-" }} $text"
                 BlockType.NUMBERED -> "$pad${counters[b.indent]}${b.mark.ifEmpty { "." }} $text"
                 BlockType.QUOTE -> "> $text"
-                BlockType.CODE -> "```${b.mark}\n$text\n```"
+                BlockType.CODE -> fenceFor(text).let { "$it${b.mark}\n$text\n$it" }
                 BlockType.DIVIDER -> "---"
                 BlockType.IMAGE -> "![${if (b.small) "small" else ""}](${b.imageName})"
                 BlockType.TOGGLE -> text // written by toMarkdown itself
@@ -290,7 +291,9 @@ class BlockEditorState(markdown: String) {
     }
 
     /** Moves the numbering of each nesting level on past [b]. */
-    private fun count(b: EditorBlock, counters: IntArray) {
+    private fun count(b: EditorBlock, counters: IntArray, before: EditorBlock?) {
+        // A list after a collapsible block does not go on with the numbers of the one inside it.
+        if (before != null && before.depth != b.depth) counters.fill(0)
         if (b.type == BlockType.NUMBERED) {
             counters[b.indent] = if (counters[b.indent] == 0 && b.first > 0) b.first else counters[b.indent] + 1
         } else if (b.type !in NestableTypes) {
@@ -305,8 +308,8 @@ class BlockEditorState(markdown: String) {
     fun numberLabels(): Map<Long, Int> {
         val counters = IntArray(MaxIndent + 1)
         val labels = HashMap<Long, Int>()
-        blocks.forEach { b ->
-            count(b, counters)
+        blocks.forEachIndexed { i, b ->
+            count(b, counters, blocks.getOrNull(i - 1))
             if (b.type == BlockType.NUMBERED) labels[b.id] = counters[b.indent]
         }
         return labels
@@ -490,7 +493,7 @@ class BlockEditorState(markdown: String) {
                 Regex("""^[-*+]\s""").containsMatchIn(text) -> convert(2, BlockType.BULLET)
                 numberPrefix != null -> convert(numberPrefix.value.length, BlockType.NUMBERED)
                 text.startsWith("> ") -> convert(2, BlockType.QUOTE)
-                text.startsWith("```") -> convert(3, BlockType.CODE)
+                text.startsWith("```") && '`' !in text.drop(3) -> convert(3, BlockType.CODE)
                 text == "---" -> {
                     block.type = BlockType.DIVIDER
                     block.value = TextFieldValue("")
@@ -523,6 +526,10 @@ class BlockEditorState(markdown: String) {
         }
         if (block.type != BlockType.PARAGRAPH) {
             // First backspace removes the formatting (checkbox, bullet…), like in Notion.
+            if (block.type == BlockType.CODE) {
+                codeTo(block, BlockType.PARAGRAPH)
+                return true
+            }
             block.type = BlockType.PARAGRAPH
             block.checked = false
             recomputeParents()
@@ -772,6 +779,10 @@ class BlockEditorState(markdown: String) {
         val b = focused ?: return
         // Collapsible blocks go at most MaxToggleDepth deep.
         if (type == BlockType.TOGGLE && b.type != BlockType.TOGGLE && b.depth >= MaxToggleDepth) return
+        if (b.type == BlockType.CODE && type != BlockType.TOGGLE) {
+            codeTo(b, if (type == BlockType.CODE) BlockType.PARAGRAPH else type)
+            return
+        }
         b.type = if (b.type == type) BlockType.PARAGRAPH else type
         b.checked = false
         if (b.type !in NestableTypes) b.indent = 0
@@ -779,6 +790,34 @@ class BlockEditorState(markdown: String) {
             b.collapsed = false
             // A title is one line.
             if ('\n' in b.value.text) b.value = TextFieldValue(b.value.text.replace('\n', ' '), b.value.selection)
+        }
+        if (b.type == BlockType.BULLET) applyShortcut(b) // "[ ] milk" with a bullet is a checkbox
+        recomputeParents()
+    }
+
+    /**
+     * Code is the only block with several lines: as anything else each line is a block of its own. Plain lines are read as
+     * Markdown, which is what they are from then on; the cursor stays where it was.
+     */
+    private fun codeTo(block: EditorBlock, type: BlockType) {
+        val index = blocks.indexOf(block)
+        if (index < 0) return
+        fun parts(text: String): List<EditorBlock> {
+            val lines = text.split('\n')
+            return when {
+                type in ContinuingTypes -> lines.map { line -> block(type, line).also(::applyShortcut) } // "- [ ] x" is a checkbox
+                type == BlockType.PARAGRAPH -> parseBlocks(text).ifEmpty { listOf(block(type)) }
+                else -> listOf(block(type, lines[0])) + if (lines.size > 1) parseBlocks(lines.drop(1).joinToString("\n")) else emptyList()
+            }
+        }
+        val new = parts(block.value.text)
+        val upTo = parts(block.value.text.take(block.value.selection.start))
+        new.forEach { it.depth += block.depth }
+        blocks.removeAt(index)
+        blocks.addAll(index, new)
+        new.getOrNull(upTo.lastIndex)?.takeIf { it.type in WrittenTypes }?.let {
+            it.value = it.value.copy(selection = TextRange(upTo.last().value.text.length.coerceAtMost(it.value.text.length)))
+            pendingFocus = it.id
         }
         recomputeParents()
     }
@@ -812,13 +851,20 @@ class BlockEditorState(markdown: String) {
         if (b.type == BlockType.TOGGLE) {
             if (b.collapsed) index = toggleEnd(index) else depth++
         }
+        // Under a folded item: after what it hides, not in between.
+        if (b.type == BlockType.TASK && b.collapsed) index = maxOf(index, descendants(index).last)
         blocks.add(index + 1, block(BlockType.DIVIDER).also { it.depth = depth })
         insertAfter(index + 1, block(BlockType.PARAGRAPH).also { it.depth = depth })
+        recomputeParents()
     }
 
     /** "H": text → H1 → H2 → H3 → text. */
     fun cycleHeading() {
         val b = focused ?: return
+        if (b.type == BlockType.CODE) {
+            codeTo(b, BlockType.H1)
+            return
+        }
         b.type = when (b.type) {
             BlockType.H1 -> BlockType.H2
             BlockType.H2 -> BlockType.H3
@@ -888,12 +934,12 @@ class BlockEditorState(markdown: String) {
             while (index + 1 < blocks.size && blocks[index + 1].type in ContinuingTypes && blocks[index + 1].depth == d) index++
         }
         var depth = blocks[index].depth
+        val anchor = blocks[index]
         // On a collapsible title: inside it when open, after it when closed.
-        if (blocks[index].type == BlockType.TOGGLE) {
-            if (blocks[index].collapsed) index = toggleEnd(index) else depth++
+        if (anchor.type == BlockType.TOGGLE) {
+            if (anchor.collapsed) index = toggleEnd(index) else depth++
         }
         // Writing in an empty line: the images take its place (the empty line moves below them).
-        val anchor = blocks[index]
         val insertAt = if (anchor.type == BlockType.PARAGRAPH && anchor.value.text.isEmpty()) index else index + 1
         val small = names.size > 1 // several at once look best as a gallery row
         names.forEachIndexed { i, name ->

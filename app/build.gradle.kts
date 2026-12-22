@@ -53,6 +53,9 @@ android {
         buildConfig = true
     }
 
+    // The tests read the texts of the app (notifications, messages with Undo).
+    testOptions { unitTests.isIncludeAndroidResources = true }
+
     androidResources {
         // Builds locales_config.xml from the values-xx folders → per-app language in Android settings (13+).
         generateLocaleConfig = true

@@ -24,6 +24,11 @@ Rutas relativas a `app/src/main/java/com/cenotes/app/`. Lo compartido: `CeKit/do
 - Apariencia (kit) y colores de etiquetas; copia .zip manual (data/Backup.kt), que con notas protegidas pide el bloqueo del móvil y avisa de que no va cifrada; copia de Android solo si va cifrada (res/xml/data_extraction_rules.xml); Diagnóstico y actualizaciones (kit)
 - Sin cuentas ni sincronización: el dispositivo es el original
 
+## Pruebas automáticas
+- `./gradlew :app:testDebugUnitTest` (103, sin emulador, 1 min). `EditorFuzzTest`: miles de sesiones de edición al azar, siempre las mismas; si falla, el mensaje da la semilla y los pasos. Con cada cambio del editor, subir un momento el número de sesiones a 200.000
+- `MigrationTest` usa la copia real de César si está en Drive (nunca se copia al repositorio). `BackupTest`, `NoteDaoTest`, `NoteKeeperTest`, `RemindersTest`, `NotesViewModelTest`, `ExportTest`, `LaunchActionTest`: lo que dicen sus nombres
+- Sin pruebas: las pantallas (Compose), los widgets, el PDF y el envío de archivos; eso, en el emulador
+
 ## No tiene
 Copia automática, escanear documentos, imprimir, Wear OS, enlaces con las otras apps Ce.
 Descartado: plantillas, dibujo a mano, notas de voz, menú «/», enlaces entre notas.
