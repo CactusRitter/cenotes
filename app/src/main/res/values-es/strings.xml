@@ -25,7 +25,6 @@
     <string name="edited">Editada %1$s</string>
     <string name="just_now">ahora mismo</string>
     <string name="appearance">Apariencia</string>
-    <string name="version">Cenotes · Versión %1$s</string>
     <string name="share">Compartir</string>
     <string name="fmt_checklist">Casilla de verificación</string>
     <string name="fmt_bullets">Lista con viñetas</string>
@@ -72,8 +71,6 @@
     <string name="widget_empty">Sin notas todavía.\nPulsa + para crear una.</string>
     <string name="backup">Copia de seguridad</string>
     <string name="backup_summary">Notas y ajustes en un archivo .zip</string>
-    <string name="backup_import">Importar</string>
-    <string name="backup_create">Crear copia de seguridad</string>
     <string name="backup_create_title">¿Qué quieres guardar?</string>
     <string name="backup_create_confirm">Crear</string>
     <string name="backup_with_images">Con imágenes</string>

@@ -1,41 +1,17 @@
 package com.cenotes.app.ui
 
-import com.ce.kit.ui.CeRadius
+import com.ce.kit.ui.GlassDialogRow
+import com.ce.kit.ui.GlassDialog
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
-import android.graphics.Paint
-import android.graphics.Rect
-import android.graphics.Typeface
-import android.graphics.pdf.PdfDocument
-import android.text.Layout
-import android.text.StaticLayout
-import android.text.TextPaint
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.core.content.FileProvider
 import com.cenotes.app.R
 import com.cenotes.app.data.ImageStore
-import com.ce.kit.ui.glass.GlassKind
 import com.ce.kit.ui.glass.glass
-import com.ce.kit.ui.glass.popIn
-import com.cenotes.app.ui.markdown.ImageRegex
 import com.cenotes.app.ui.markdown.imageNames
 import com.cenotes.app.ui.markdown.markdownToShareText
 import com.ce.kit.ui.OpenInNewIcon
@@ -53,27 +29,10 @@ enum class ExportFormat(@StringRes val label: Int, @StringRes val body: Int) {
 /** "Export": the three formats as rows of a glass menu, like the reminder choices. */
 @Composable
 fun ExportDialog(onPick: (ExportFormat) -> Unit, onDismiss: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss) {
-        Column(
-            Modifier
-                .popIn(initialScale = 0.75f)
-                .fillMaxWidth()
-                .glass(RoundedCornerShape(CeRadius.card), GlassKind.Menu, elevation = 12.dp)
-                .padding(vertical = 16.dp),
-        ) {
-            Text(stringResource(R.string.export), Modifier.padding(horizontal = 24.dp, vertical = 8.dp), style = MaterialTheme.typography.titleMedium)
+    GlassDialog(visible = true, title = stringResource(R.string.export), message = "", confirmLabel = null, onConfirm = {}, onDismiss = onDismiss) {
+        Column {
             ExportFormat.entries.forEach { format ->
-                Row(
-                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(format) }.padding(horizontal = 24.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Icon(OpenInNewIcon, null, tint = MaterialTheme.colorScheme.primary)
-                    Column {
-                        Text(stringResource(format.label), style = MaterialTheme.typography.bodyLarge)
-                        Text(stringResource(format.body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+                GlassDialogRow(OpenInNewIcon, stringResource(format.label), { onPick(format) }, summary = stringResource(format.body))
             }
         }
     }
@@ -127,79 +86,3 @@ suspend fun exportNote(context: Context, title: String, markdown: String, images
         }
         Intent.createChooser(send.putExtra(Intent.EXTRA_SUBJECT, title).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null)
     }
-
-/** A4 at 72 dpi, with 48 pt margins. */
-private const val PAGE_W = 595
-private const val PAGE_H = 842
-private const val MARGIN = 48
-
-private fun writePdf(file: File, title: String, markdown: String, images: ImageStore) {
-    val doc = PdfDocument()
-    val width = PAGE_W - 2 * MARGIN
-    var pageNumber = 0
-    var page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, ++pageNumber).create())
-    var y = MARGIN.toFloat()
-    fun newPage() {
-        doc.finishPage(page)
-        page = doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, ++pageNumber).create())
-        y = MARGIN.toFloat()
-    }
-    fun room() = PAGE_H - MARGIN - y
-
-    fun text(content: String, size: Float, bold: Boolean) {
-        if (content.isBlank()) return
-        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            textSize = size
-            typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-        }
-        val layout = StaticLayout.Builder.obtain(content, 0, content.length, paint, width)
-            .setAlignment(Layout.Alignment.ALIGN_NORMAL).setLineSpacing(0f, 1.25f).build()
-        // Line by line, so a long text goes on to the next page instead of being cut.
-        for (i in 0 until layout.lineCount) {
-            val h = (layout.getLineBottom(i) - layout.getLineTop(i)).toFloat()
-            if (h > room()) newPage()
-            val c = page.canvas
-            c.save()
-            c.translate(MARGIN.toFloat(), y - layout.getLineTop(i))
-            c.clipRect(0, layout.getLineTop(i), width, layout.getLineBottom(i))
-            layout.draw(c)
-            c.restore()
-            y += h
-        }
-        y += size * 0.6f
-    }
-
-    fun picture(name: String) {
-        val f = images.file(name)
-        if (!f.exists()) return
-        val bitmap = BitmapFactory.decodeFile(f.path) ?: return
-        val scale = minOf(width.toFloat() / bitmap.width, (PAGE_H - 2 * MARGIN).toFloat() / bitmap.height, 1.5f)
-        val w = bitmap.width * scale
-        val h = bitmap.height * scale
-        if (h > room()) newPage()
-        page.canvas.drawBitmap(bitmap, null, Rect(MARGIN, y.toInt(), (MARGIN + w).toInt(), (y + h).toInt()), Paint(Paint.FILTER_BITMAP_FLAG))
-        bitmap.recycle()
-        y += h + 12f
-    }
-
-    if (title.isNotBlank()) text(title.trim(), 20f, bold = true)
-    // Text and pictures in the note's order: text between pictures is laid out as one block.
-    val pending = StringBuilder()
-    fun flush() {
-        text(markdownToShareText(pending.toString()).trim(), 12f, bold = false)
-        pending.clear()
-    }
-    for (line in markdown.lines()) {
-        val img = ImageRegex.find(line)
-        if (img != null) {
-            flush()
-            picture(img.groupValues[2])
-        } else {
-            pending.appendLine(line)
-        }
-    }
-    flush()
-    doc.finishPage(page)
-    file.outputStream().use(doc::writeTo)
-    doc.close()
-}

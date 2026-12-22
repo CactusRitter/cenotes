@@ -88,7 +88,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -429,7 +428,7 @@ fun NoteEditorScreen(
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .imePadding()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 12.dp), // the button where every screen of every app has it
         ) {
             Row(
                 Modifier.fillMaxWidth().height(com.ce.kit.ui.CeHeaderHeight),
@@ -486,6 +485,7 @@ fun NoteEditorScreen(
                         GlassMenuItem(
                             text = stringResource(R.string.delete),
                             icon = Icons.Filled.Delete,
+                            destructive = true,
                             onClick = {
                                 moreMenuOpen = false
                                 leave { viewModel.closeAndTrash(key, it) }
@@ -675,7 +675,7 @@ fun NoteEditorScreen(
     CeLeaving(Unit.takeIf { pickingColor }) {
         NoteColorDialog(color, onPick = { color = it }, onDismiss = { pickingColor = false })
     }
-    if (showHistory) {
+    CeLeaving(Unit.takeIf { showHistory }) {
         HistoryDialog(
             versions = history,
             onRestore = { v ->
@@ -689,7 +689,7 @@ fun NoteEditorScreen(
         )
     }
 
-    if (exporting) {
+    CeLeaving(Unit.takeIf { exporting }) {
         ExportDialog(
             onPick = { format ->
                 exporting = false
@@ -702,7 +702,7 @@ fun NoteEditorScreen(
             onDismiss = { exporting = false },
         )
     }
-    if (pickingReminder) {
+    CeLeaving(Unit.takeIf { pickingReminder }) {
         ReminderDialog(
             Reminder(reminderAt, Repeat.of(reminderRepeat), placeId, placeLeave),
             places = places,

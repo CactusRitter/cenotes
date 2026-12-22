@@ -1,27 +1,28 @@
 package com.cenotes.app.ui
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
+import com.ce.kit.ui.GlassDialogRow
+import com.ce.kit.ui.GlassDialog
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import com.ce.kit.places.PlaceDialog
 import com.ce.kit.places.NamedPlace
-import com.ce.kit.ui.CeRadius
 import com.ce.kit.ui.DateTimeDialog
 import com.ce.kit.ui.settings.ChoiceChip
 import android.text.format.DateUtils
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Icon
@@ -37,18 +38,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import com.cenotes.app.R
 import com.cenotes.app.data.Reminder
 import com.cenotes.app.data.Repeat
-import com.ce.kit.ui.glass.GlassKind
-import com.ce.kit.ui.glass.glass
-import com.ce.kit.ui.glass.popIn
 import com.ce.kit.ui.theme.LocalSkin
 import java.util.Calendar
 
@@ -79,7 +75,7 @@ private val RepeatLabels = listOf(
 /**
  * "Remind me": how often first (once, every day, week or month), then when — the quick times or a date and time of
  * one's own — which sets it at once. With a reminder already set it can also be removed. Same look as Cemail's
- * "Send later" (glass menu card with rows that pop in).
+ * "Send later" and "Snooze".
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -122,55 +118,32 @@ fun ReminderDialog(
         )
         return
     }
-    Dialog(onDismissRequest = onDismiss) {
-        Column(
-            Modifier
-                .popIn(initialScale = 0.75f)
-                .fillMaxWidth()
-                .glass(RoundedCornerShape(CeRadius.card), GlassKind.Menu, elevation = 12.dp)
-                .padding(vertical = 16.dp),
-        ) {
-            Text(stringResource(R.string.reminder_title), Modifier.padding(horizontal = 24.dp, vertical = 8.dp), style = MaterialTheme.typography.titleMedium)
-            current.at?.let { at ->
-                Text(
-                    stringResource(R.string.reminder_current, reminderText(at, current.repeat)),
-                    Modifier.padding(horizontal = 24.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+    GlassDialog(
+        visible = true,
+        title = stringResource(R.string.reminder_title),
+        message = current.at?.let { stringResource(R.string.reminder_current, reminderText(it, current.repeat)) }.orEmpty(),
+        confirmLabel = null,
+        onConfirm = {},
+        onDismiss = onDismiss,
+    ) {
+        Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
             FlowRow(
-                Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                Modifier.padding(bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 RepeatLabels.forEach { (r, label) -> ChoiceChip(stringResource(label), repeat == r) { repeat = r } }
             }
             ReminderTime.entries.forEach { option ->
-                ReminderRow(stringResource(option.label)) { onSet(current.copy(at = option.at(System.currentTimeMillis()), repeat = repeat)) }
+                GlassDialogRow(Icons.Filled.Notifications, stringResource(option.label), { onSet(current.copy(at = option.at(System.currentTimeMillis()), repeat = repeat)) })
             }
-            ReminderRow(stringResource(R.string.reminder_pick)) { pickingOwn = true }
-            if (current.at != null) ReminderRow(stringResource(R.string.reminder_remove), danger = true) { onSet(current.copy(at = null, repeat = Repeat.NONE)) }
+            GlassDialogRow(Icons.Filled.Notifications, stringResource(R.string.reminder_pick), { pickingOwn = true })
+            if (current.at != null) {
+                GlassDialogRow(Icons.Filled.Notifications, stringResource(R.string.reminder_remove), { onSet(current.copy(at = null, repeat = Repeat.NONE)) }, danger = true)
+            }
             // At a place instead of (or as well as) a time: on arriving at the supermarket, on leaving home…
-            ReminderRow(stringResource(R.string.place_row), icon = com.ce.kit.ui.PlaceIcon) { pickingPlace = true }
+            GlassDialogRow(com.ce.kit.ui.PlaceIcon, stringResource(R.string.place_row), { pickingPlace = true })
         }
-    }
-}
-
-@Composable
-private fun ReminderRow(
-    label: String,
-    danger: Boolean = false,
-    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Filled.Notifications,
-    onClick: () -> Unit,
-) {
-    Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 24.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Icon(icon, null, tint = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-        Text(label, style = MaterialTheme.typography.bodyLarge, color = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
     }
 }
 

@@ -11,7 +11,7 @@ Rutas relativas a `app/src/main/java/com/cenotes/app/`. Lo compartido: `CeKit/do
 - Color por nota, etiquetas, reordenar tarjetas, historial, archivo, papelera de 7 días con deshacer
 - Notas protegidas con huella, ocultas en búsqueda y widgets (ui/Unlock.kt)
 - Búsqueda; dictado por voz; texto de una imagen con ML Kit (ui/TextFromImage.kt); imágenes (data/ImageStore.kt)
-- Exportar PDF, Markdown o texto (ui/Export.kt); compartir; recibir texto o imágenes como nota nueva (LaunchAction.kt)
+- Exportar PDF (con el aspecto de la nota, ui/PdfExport.kt), Markdown o texto (ui/Export.kt); compartir; recibir texto o imágenes como nota nueva (LaunchAction.kt)
 
 ## Recordatorios
 - Fecha, hora y repetición con alarma exacta (notify/Reminders.kt); por lugar, al llegar o salir (notify/Places.kt sobre `places` de CeKit)
@@ -25,7 +25,7 @@ Rutas relativas a `app/src/main/java/com/cenotes/app/`. Lo compartido: `CeKit/do
 - Sin cuentas ni sincronización: el dispositivo es el original
 
 ## Pruebas automáticas
-- `./gradlew :app:testDebugUnitTest` (103, sin emulador, 1 min). `EditorFuzzTest`: miles de sesiones de edición al azar, siempre las mismas; si falla, el mensaje da la semilla y los pasos. Con cada cambio del editor, subir un momento el número de sesiones a 200.000
+- `./gradlew :app:testDebugUnitTest` (105, sin emulador, 1 min). `EditorFuzzTest`: miles de sesiones de edición al azar, siempre las mismas; si falla, el mensaje da la semilla y los pasos. Con cada cambio del editor, subir un momento el número de sesiones a 200.000
 - `MigrationTest` usa la copia real de César si está en Drive (nunca se copia al repositorio). `BackupTest`, `NoteDaoTest`, `NoteKeeperTest`, `RemindersTest`, `NotesViewModelTest`, `ExportTest`, `LaunchActionTest`: lo que dicen sus nombres
 - Sin pruebas: las pantallas (Compose), los widgets, el PDF y el envío de archivos; eso, en el emulador
 

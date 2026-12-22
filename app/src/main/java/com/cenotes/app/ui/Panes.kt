@@ -72,7 +72,7 @@ val LocalSharedBackdrop = androidx.compose.runtime.compositionLocalOf { false }
 @Composable
 fun ScreenBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     if (LocalSharedBackdrop.current) Box(modifier.fillMaxSize(), content = content)
-    else com.ce.kit.ui.glass.GlassBackground(modifier, content)
+    else com.ce.kit.ui.glass.GlassBackground(modifier, content = content)
 }
 
 /** From this window width (dp) the list and the open note are shown side by side: tablets, open foldables. */

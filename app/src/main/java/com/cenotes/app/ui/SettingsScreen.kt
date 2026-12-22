@@ -17,46 +17,14 @@ import com.ce.kit.ui.settings.IconBubble
 import com.ce.kit.ui.settings.BigRow
 import com.ce.kit.ui.NotesIcon
 import com.cenotes.app.data.NoteSort
-import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -67,51 +35,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.cenotes.app.BuildConfig
-import com.cenotes.app.CenotesApp
 import com.cenotes.app.R
 import com.cenotes.app.data.AppSettings
 import com.cenotes.app.data.Backup
 import com.cenotes.app.data.MaxCustomColors
 import com.cenotes.app.data.SettingsRepository
-import com.ce.kit.ui.glass.GlassKind
-import com.ce.kit.ui.glass.GlassPill
-import com.ce.kit.ui.glass.GlassSlider
-import com.ce.kit.ui.glass.PillIcon
-import com.ce.kit.ui.glass.bounceSpring
 import com.ce.kit.ui.glass.glass
-import com.ce.kit.ui.glass.glassSpring
-import com.ce.kit.ui.glass.onBackdrop
-import com.ce.kit.ui.glass.pressScale
-import com.ce.kit.ui.glass.softBounceSpring
 import com.ce.kit.ui.theme.Accent
 import com.ce.kit.ui.BackupIcon
 import com.ce.kit.ui.DownloadIcon
 import com.ce.kit.ui.LabelIcon
-import com.ce.kit.ui.theme.LocalGlass
-import androidx.compose.foundation.selection.toggleable
 import com.ce.kit.ui.PaletteIcon
 import com.ce.kit.ui.theme.Skin
 import com.ce.kit.ui.theme.ThemeMode
 import com.ce.kit.ui.theme.ThemeStyle
-import com.ce.kit.ui.theme.customPalette
 import kotlinx.coroutines.launch
-import java.text.NumberFormat
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import kotlin.math.roundToInt
 
 /**
  * The screens of Settings: a short tree (main → section) walked with the Back button. A route is a plain string so it
@@ -184,7 +127,6 @@ fun SettingsScreen(
 
 @Composable
 private fun MainPage(settings: AppSettings, onRoute: (String) -> Unit) {
-    val version = BuildConfig.VERSION_NAME
     val rows: List<Triple<String, String, Pair<String, ImageVector>>> = orderedSettingsRows(
         appearance = Triple(stringResource(R.string.appearance), stringResource(R.string.settings_row_appearance_body), SettingsRoute.APPEARANCE to PaletteIcon),
         backup = Triple(stringResource(R.string.backup), stringResource(R.string.backup_summary), SettingsRoute.BACKUP to BackupIcon),
@@ -200,13 +142,6 @@ private fun MainPage(settings: AppSettings, onRoute: (String) -> Unit) {
             IconBubble { Icon(target.second, null, tint = MaterialTheme.colorScheme.onPrimaryContainer) }
         }
     }
-    Text(
-        stringResource(R.string.version, version),
-        Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 16.dp),
-        style = MaterialTheme.typography.bodyMedium,
-        color = onBackdrop(MaterialTheme.colorScheme.onSurfaceVariant),
-        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-    )
 }
 
 // --- Appearance (the page itself is the kit's; here only the app's own card and what each choice stores) ---
@@ -276,8 +211,6 @@ private val backupSections = listOf(
 private val backupTexts = BackupTexts(
     title = R.string.backup,
     summary = R.string.backup_summary,
-    create = R.string.backup_create,
-    import = R.string.backup_import,
     working = R.string.backup_working,
     createTitle = R.string.backup_create_title,
     createConfirm = R.string.backup_create_confirm,

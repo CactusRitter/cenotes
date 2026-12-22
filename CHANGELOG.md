@@ -3,6 +3,12 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.z.apk`, sin reemplazar la anterior) y, desde la 0.11.0, también como *release* de GitHub (`vx.y.z`, con el APK), que es de donde la app avisa de versiones nuevas. Lo que ve el usuario en Ajustes → Actualizaciones está en `app/src/main/res/raw*/changelog.txt` (inglés, español y alemán).
 
 ## Sin publicar
+- Ajustes: las tarjetas dejan ver el fondo, como en el resto de la app, y los botones para elegir tienen un borde que se nota. Las páginas largas siguen hasta el borde de abajo en vez de cortarse en seco.
+- Ajustes, igual en todas las apps: los mismos iconos en «Copia de seguridad» y «Diagnóstico», y los botones «Crear copia» y «Restaurar copia».
+- El PDF de una nota se parece a la nota: títulos, negritas, enlaces, casillas, citas y código con su aspecto, sin los signos. Las fotos pequeñas van en fila y las grandes ya no ocupan una página cada una. Lo que está en un desplegable cerrado también sale.
+- «Recordarme», «Historial» y «Exportar» usan la misma ventana que «Etiquetas» y «Color», con su botón para cerrar.
+- En la tableta, la barra de acciones se queda en el centro con el tamaño del móvil.
+- El botón del menú está donde en las otras apps, el «+» a la altura de la barra de al lado y «Eliminar» en rojo.
 - Una línea que empieza con algo entre tres acentos graves (```así```) ya no convierte en código todo el resto de la nota al volver a abrirla.
 - Un bloque de código puede tener dentro otras marcas de código sin partirse al reabrir la nota.
 - Quitarle el formato a un bloque de código deja una línea por línea, como se ve; en una lista, cada línea es un elemento.

@@ -1,5 +1,6 @@
 ﻿package com.cenotes.app.ui
 
+import com.ce.kit.ui.CeSelectionHeader
 import com.ce.kit.places.PlaceChip
 import com.ce.kit.ui.CeLeaving
 import com.ce.kit.ui.CeRadius
@@ -20,29 +21,23 @@ import com.ce.kit.ui.GlassDialog
 import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -54,16 +49,10 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Menu
@@ -73,18 +62,9 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -97,8 +77,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -107,7 +85,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -124,7 +101,6 @@ import com.ce.kit.ui.glass.GlassIconButton
 import com.ce.kit.ui.glass.SelectionBadge
 import com.ce.kit.ui.glass.selectedOutline
 import com.ce.kit.ui.glass.GlassKind
-import com.ce.kit.ui.glass.GlassPill
 import com.ce.kit.ui.glass.PillIcon
 import com.ce.kit.ui.glass.SlidingPill
 import com.ce.kit.ui.glass.glass
@@ -147,7 +123,6 @@ import com.ce.kit.ui.ArchiveIcon
 import com.ce.kit.ui.CheckBoxIcon
 import com.ce.kit.ui.GridViewIcon
 import com.ce.kit.ui.LabelIcon
-import com.ce.kit.ui.theme.LocalGlass
 import com.ce.kit.ui.theme.LocalSkin
 import com.ce.kit.ui.NotesIcon
 import com.ce.kit.ui.UnarchiveIcon
@@ -463,7 +438,7 @@ fun NotesListScreen(
                 Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 12.dp), // the button where every screen of every app has it
             ) {
                 // Selecting, searching and the normal header swap with a little pop, as in Cemail.
                 androidx.compose.runtime.key(if (selecting) 0 else if (searchOpen) 1 else 2) { Box(Modifier.popIn(initialScale = 0.92f)) { if (selecting) {
@@ -526,7 +501,8 @@ fun NotesListScreen(
                 Box(
                     Modifier
                         .navigationBarsPadding()
-                        .padding(16.dp)
+                        // Its middle at the height of the middle of the pill beside it.
+                        .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 20.dp)
                         .popIn(delayMillis = 220, initialScale = 0.3f)
                         .pressScale(0.88f)
                         .size(com.ce.kit.ui.glass.CeFabSize)
@@ -625,57 +601,26 @@ private fun SelectionBar(
     onDeleteForever: () -> Unit,
     onUnprotect: () -> Unit,
 ) {
-    val spoken = stringResource(R.string.selected_count_spoken, count)
-    if (trash) {
-        Row(Modifier.fillMaxWidth().height(HeaderHeight), verticalAlignment = Alignment.CenterVertically) {
-            GlassIconButton(Icons.Filled.Close, stringResource(R.string.cancel_selection), onClose, hazeState = hazeState)
-            Spacer(Modifier.width(14.dp))
-            Text(
-                stringResource(R.string.selected_count, count),
-                // Only the number is shown (as in Cemail, so it never wraps); TalkBack says what it counts.
-                Modifier.semantics { contentDescription = spoken },
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = onBackdrop(MaterialTheme.colorScheme.onSurface),
+    CeSelectionHeader(count, stringResource(R.string.selected_count_spoken, count), stringResource(R.string.cancel_selection), onClose, hazeState = hazeState) {
+        if (trash) {
+            PillIcon(RestoreFromTrashIcon, stringResource(R.string.restore), onRestore)
+            PillIcon(DeleteForeverIcon, stringResource(R.string.delete_forever), onDeleteForever)
+            return@CeSelectionHeader
+        }
+        PillIcon(Icons.Filled.Star, stringResource(R.string.pin_selected), onPin)
+        PillIcon(PaletteIcon, stringResource(R.string.note_color), onColor)
+        PillIcon(LabelIcon, stringResource(R.string.labels), onLabel)
+        // In "Protected", the archive place is taken by "take out of Protected".
+        if (lockedSection) {
+            PillIcon(LockOpenIcon, stringResource(R.string.unlock_note), onUnprotect)
+        } else {
+            PillIcon(
+                if (archiveSection) UnarchiveIcon else ArchiveIcon,
+                stringResource(if (archiveSection) R.string.unarchive else R.string.archive),
+                onArchive,
             )
-            Spacer(Modifier.weight(1f))
-            GlassPill(hazeState = hazeState) {
-                PillIcon(RestoreFromTrashIcon, stringResource(R.string.restore), onRestore)
-                PillIcon(DeleteForeverIcon, stringResource(R.string.delete_forever), onDeleteForever)
-            }
         }
-        return
-    }
-    Row(Modifier.fillMaxWidth().height(HeaderHeight), verticalAlignment = Alignment.CenterVertically) {
-        GlassIconButton(Icons.Filled.Close, stringResource(R.string.cancel_selection), onClose, hazeState = hazeState)
-        Spacer(Modifier.width(14.dp))
-        Text(
-            stringResource(R.string.selected_count, count),
-            // Only the number is shown (as in Cemail, so it never wraps); TalkBack says what it counts.
-            Modifier.semantics { contentDescription = spoken },
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            color = onBackdrop(MaterialTheme.colorScheme.onSurface),
-        )
-        Spacer(Modifier.weight(1f))
-        // Five actions: a little narrower than usual (like Cemail's selection pill) so they fit next to the count.
-        GlassPill(hazeState = hazeState) {
-            PillIcon(Icons.Filled.Star, stringResource(R.string.pin_selected), onPin, width = 46.dp)
-            PillIcon(PaletteIcon, stringResource(R.string.note_color), onColor, width = 46.dp)
-            PillIcon(LabelIcon, stringResource(R.string.labels), onLabel, width = 46.dp)
-            // In "Protected", the archive place is taken by "take out of Protected".
-            if (lockedSection) {
-                PillIcon(LockOpenIcon, stringResource(R.string.unlock_note), onUnprotect, width = 46.dp)
-            } else {
-                PillIcon(
-                    if (archiveSection) UnarchiveIcon else ArchiveIcon,
-                    stringResource(if (archiveSection) R.string.unarchive else R.string.archive),
-                    onArchive,
-                    width = 46.dp,
-                )
-            }
-            PillIcon(Icons.Filled.Delete, stringResource(R.string.delete), onDelete, width = 46.dp)
-        }
+        PillIcon(Icons.Filled.Delete, stringResource(R.string.delete), onDelete)
     }
 }
 
