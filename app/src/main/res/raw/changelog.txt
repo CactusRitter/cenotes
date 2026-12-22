@@ -1,3 +1,9 @@
+## 3.3.3
+- Making a backup with protected notes asks for your fingerprint or screen lock, and tells you that the file is not encrypted.
+- A protected note left open is no longer seen for an instant when you come back, nor found by its words in the Trash.
+- Android only backs up your notes to your Google account if they are encrypted with your screen lock.
+- Updates are checked before they are installed, and a damaged backup can no longer stop Cenotes from starting.
+
 ## 3.3.2
 - Fixed a memory leak: every note you opened left the list before it in memory. After opening many, Cenotes could get slow or be closed by Android.
 

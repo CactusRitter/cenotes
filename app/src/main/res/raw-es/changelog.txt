@@ -1,3 +1,9 @@
+## 3.3.3
+- Crear una copia con notas protegidas pide la huella o el bloqueo del móvil, y te avisa de que el archivo no va cifrado.
+- Una nota protegida que dejaste abierta ya no se ve un instante al volver, ni aparece en la papelera al buscar lo que dice.
+- Android solo copia tus notas a tu cuenta de Google si van cifradas con el bloqueo del móvil.
+- Las actualizaciones se comprueban antes de instalarse, y una copia dañada ya no impide que Cenotes arranque.
+
 ## 3.3.2
 - Arreglada una fuga de memoria: cada nota que abrías dejaba en memoria la lista anterior. Tras abrir muchas, Cenotes podía ir lenta o cerrarla Android.
 

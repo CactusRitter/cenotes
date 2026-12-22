@@ -1,3 +1,9 @@
+## 3.3.3
+- Eine Sicherung mit geschützten Notizen verlangt deinen Fingerabdruck oder die Displaysperre und weist darauf hin, dass die Datei nicht verschlüsselt ist.
+- Eine offen gelassene geschützte Notiz ist beim Zurückkehren nicht mehr kurz zu sehen und wird im Papierkorb nicht über ihren Text gefunden.
+- Android sichert deine Notizen nur dann in deinem Google-Konto, wenn sie mit deiner Displaysperre verschlüsselt sind.
+- Updates werden vor der Installation geprüft, und eine beschädigte Sicherung kann Cenotes nicht mehr am Starten hindern.
+
 ## 3.3.2
 - Ein Speicherleck ist behoben: Jede geöffnete Notiz ließ die vorige Liste im Speicher. Nach vielen Notizen konnte Cenotes langsam werden oder von Android beendet werden.
 
