@@ -1,3 +1,7 @@
+## 3.6.0
+- Both widgets have a new look, the same in every Ce app: centred title with how many notes you have, the + in the app's colour and a colour bar in front of each note. They follow the theme you chose in Cenotes.
+- In a narrow widget the title no longer breaks in two.
+
 ## 3.5.0
 - With the notes sorted by hand, holding a note always leaves it selected. Before, it was often deselected when you lifted your finger.
 - Tablet: the buttons and bars of the list are glass again, and the side of the list has its own card in Appearance.

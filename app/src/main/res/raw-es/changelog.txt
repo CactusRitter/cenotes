@@ -1,3 +1,7 @@
+## 3.6.0
+- Los dos widgets tienen un aspecto nuevo, igual en todas las apps Ce: título en el centro con cuántas notas tienes, el + del color de la app y una barra de color delante de cada nota. Siguen el tema que hayas elegido en Cenotes.
+- En un widget estrecho, el título ya no se parte en dos.
+
 ## 3.5.0
 - Con las notas ordenadas a mano, mantener pulsada una nota la deja siempre seleccionada. Antes se desmarcaba muchas veces al levantar el dedo.
 - Tableta: los botones y las barras de la lista vuelven a ser de cristal, y el lado de la lista tiene su propia tarjeta en Apariencia.

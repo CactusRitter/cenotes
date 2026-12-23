@@ -1,3 +1,7 @@
+## 3.6.0
+- Beide Widgets haben ein neues Aussehen, gleich in allen Ce-Apps: Titel in der Mitte mit der Zahl deiner Notizen, das + in der Farbe der App und ein Farbbalken vor jeder Notiz. Sie folgen dem Design, das du in Cenotes gewählt hast.
+- In einem schmalen Widget wird der Titel nicht mehr umbrochen.
+
 ## 3.5.0
 - Bei von Hand sortierten Notizen bleibt eine Notiz nach langem Drücken immer ausgewählt. Vorher ging die Auswahl beim Loslassen oft verloren.
 - Tablet: Die Knöpfe und Leisten der Liste sind wieder aus Glas, und die Seite der Liste hat unter „Aussehen“ eine eigene Karte.
