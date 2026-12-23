@@ -19,6 +19,19 @@ class CenotesApp : Application() {
             linkedMapOf("notes" to dao.all().size, "trash" to dao.trashIds().size, "versions" to dao.versionCount(), "images" to images.dir.list().orEmpty().size)
         }
         com.cenotes.app.notify.Reminders.createChannel(this)
+        com.ce.kit.backup.AutoBackup.init(
+            this,
+            com.ce.kit.backup.AutoBackupSource(
+                icon = R.drawable.ic_notification,
+                write = { file ->
+                    val made = backup.export(android.net.Uri.fromFile(file), includeNotes = true, includeImages = true, includeSettings = true)
+                    resources.getQuantityString(R.plurals.widget_notes, made.notes, made.notes)
+                },
+                check = { file -> check(backup.inspect(android.net.Uri.fromFile(file)).notes) { "the copy has no notes" } },
+                signature = backup::signature,
+                isEmpty = backup::isEmpty,
+            ),
+        )
     }
 
     val database: NotesDatabase by lazy {

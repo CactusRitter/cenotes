@@ -89,6 +89,7 @@ dependencies {
     implementation(libs.okhttp)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(kitLibs.work.testing)
     testImplementation(libs.androidx.test.core)
     implementation(libs.glance.appwidget)
     implementation(libs.androidx.biometric)

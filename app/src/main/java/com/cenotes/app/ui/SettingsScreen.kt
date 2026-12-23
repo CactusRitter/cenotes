@@ -116,7 +116,10 @@ fun SettingsScreen(
             SettingsRoute.APPEARANCE -> AppearancePage(settings, repo, onAccentChanged)
             SettingsRoute.NOTES -> NotesPage(settings, repo)
             SettingsRoute.LABEL_COLORS -> LabelColorsPage(settings, colorEditor)
-            SettingsRoute.BACKUP -> BackupPage(backupUi)
+            SettingsRoute.BACKUP -> {
+                AutoBackup(backup)
+                BackupPage(backupUi)
+            }
             SettingsRoute.UPDATES -> com.ce.kit.ui.update.UpdatesPage(settings.checkUpdates, repo::setCheckUpdates, com.ce.kit.ui.settings.rememberRawText(R.raw.changelog))
             SettingsRoute.DIAGNOSTICS -> com.ce.kit.ui.update.DiagnosticsPage()
         }
@@ -280,6 +283,29 @@ private fun rememberBackupUi(backup: Backup, onNotesImported: () -> Unit, onSett
         }
     }
     return controller
+}
+
+/** The copy that makes itself (the kit's card). It carries the protected notes too, so it asks for the same lock as a copy by hand. */
+@Composable
+private fun AutoBackup(backup: Backup) {
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as com.cenotes.app.CenotesApp
+    val resources = androidx.compose.ui.platform.LocalResources.current
+    val activity = androidx.activity.compose.LocalActivity.current as? androidx.fragment.app.FragmentActivity
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val hasProtected by androidx.compose.runtime.produceState(false) { value = backup.hasProtected() }
+    com.ce.kit.ui.settings.AutoBackupCard(
+        app.appScope,
+        note = if (hasProtected) stringResource(R.string.backup_protected_body) else null,
+        beforeOn = { goOn ->
+            scope.launch {
+                if (activity != null && backup.hasProtected() && Unlock.available(activity)) {
+                    Unlock.ask(activity, resources.getString(R.string.unlock_title), resources.getString(R.string.backup_protected_body), goOn)
+                } else {
+                    goOn()
+                }
+            }
+        },
+    )
 }
 
 // --- Updates ---

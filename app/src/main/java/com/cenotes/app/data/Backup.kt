@@ -62,41 +62,12 @@ class Backup(
         require(includeNotes || includeSettings) { "Nothing to back up" }
         val includeImages = includeNotes && includeImages
         val notes = if (includeNotes) dao.all() else emptyList()
-        val placeById = dao.places().associateBy { it.id }
-        val labels = dao.labels()
-        val labelName = labels.associate { it.id to it.name }
-        val labelsOf = dao.links().groupBy({ it.noteId }, { labelName[it.labelId] })
         var imageCount = 0
         val out = context.contentResolver.openOutputStream(uri, "wt") ?: error("No se pudo escribir el archivo")
         ZipOutputStream(out.buffered()).use { zip ->
             BackupFormat.putJson(zip, ManifestEntry, BackupFormat.manifest(ManifestApp, BuildConfig.VERSION_NAME, listOfNotNull(ContentNotes.takeIf { includeNotes }, ContentSettings.takeIf { includeSettings })))
 
-            if (includeNotes) {
-            val array = JSONArray()
-            notes.forEach { n ->
-                array.put(
-                    NoteSerializer.toJson(
-                        n,
-                        content = if (includeImages) n.content else withoutImages(n.content),
-                        labelNames = labelsOf[n.id].orEmpty().filterNotNull(),
-                        place = n.placeId?.let(placeById::get),
-                    ),
-                )
-            }
-            val root = JSONObject()
-                .put("app", AppId)
-                .put("format", Format)
-                .put("exportedAt", System.currentTimeMillis())
-                .put("includesImages", includeImages)
-                // Labels by name, so they also survive when no note uses them.
-                .put("labels", JSONArray(labels.map { it.name }))
-                // Chosen colours by label name (0 = automatic, left out).
-                .put("labelColors", JSONObject().also { o -> labels.filter { it.color != 0 }.forEach { l -> o.put(l.name, l.color) } })
-                .put("notes", array)
-                // Notes deleted for good, so an old backup or another phone does not bring them back.
-                .put("deleted", JSONArray(dao.deletedNotes().map { JSONObject().put("uuid", it.uuid).put("deletedAt", it.deletedAt) }))
-            BackupFormat.putText(zip, NotesEntry, root.toString(2))
-            }
+            if (includeNotes) BackupFormat.putText(zip, NotesEntry, notesJson(notes, includeImages).put("exportedAt", System.currentTimeMillis()).toString(2))
             // The settings as the old "Settings backup" wrote them; never anything that looks like a secret (the file is plain text).
             if (includeSettings) BackupFormat.putText(zip, SettingsEntry, settings.exportJson())
 
@@ -115,6 +86,48 @@ class Backup(
         AppLog.i("backup", "exported ${notes.size} notes, $imageCount images, settings=$includeSettings")
         ExportResult(notes.size, imageCount)
     }
+
+    /** `notes.json`: the notes with their labels and places, and what was deleted for good. */
+    private suspend fun notesJson(notes: List<Note>, includeImages: Boolean): JSONObject {
+        val placeById = dao.places().associateBy { it.id }
+        val labels = dao.labels()
+        val labelName = labels.associate { it.id to it.name }
+        val labelsOf = dao.links().groupBy({ it.noteId }, { labelName[it.labelId] })
+        val array = JSONArray()
+        notes.forEach { n ->
+            array.put(
+                NoteSerializer.toJson(
+                    n,
+                    content = if (includeImages) n.content else withoutImages(n.content),
+                    labelNames = labelsOf[n.id].orEmpty().filterNotNull(),
+                    place = n.placeId?.let(placeById::get),
+                ),
+            )
+        }
+        return JSONObject()
+            .put("app", AppId)
+            .put("format", Format)
+            .put("includesImages", includeImages)
+            // Labels by name, so they also survive when no note uses them.
+            .put("labels", JSONArray(labels.map { it.name }))
+            // Chosen colours by label name (0 = automatic, left out).
+            .put("labelColors", JSONObject().also { o -> labels.filter { it.color != 0 }.forEach { l -> o.put(l.name, l.color) } })
+            .put("notes", array)
+            // Notes deleted for good, so an old backup or another phone does not bring them back.
+            .put("deleted", JSONArray(dao.deletedNotes().map { JSONObject().put("uuid", it.uuid).put("deletedAt", it.deletedAt) }))
+    }
+
+    /** Changes when a whole backup would carry something else (the pictures count by their names: a picture never changes). */
+    suspend fun signature(): String = withContext(Dispatchers.IO) {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        digest.update(notesJson(dao.all(), includeImages = true).toString().toByteArray())
+        // In a fixed order: Android gives the settings in whatever order it has them.
+        val values = settings.exportValues()
+        values.keys().asSequence().sorted().forEach { digest.update("$it=${values[it]};".toByteArray()) }
+        digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    suspend fun isEmpty(): Boolean = withContext(Dispatchers.IO) { dao.all().isEmpty() }
 
     // ---- Import ----
 

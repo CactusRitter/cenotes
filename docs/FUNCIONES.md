@@ -103,6 +103,7 @@ Rutas relativas a `app/src/main/java/com/cenotes/app/`. Lo compartido (Aparienci
 ## Ajustes y datos
 - Ajustes: Apariencia (kit, más «Lista de notas» izquierda/derecha solo en pantalla ancha), Copia de seguridad, Notas (orden y «Marcadas al final»), Colores de etiquetas, Actualizaciones y Diagnóstico (ui/SettingsScreen.kt)
 - Copia .zip en un archivo (manifiesto, `notes.json`, `images/`, `settings.json`): se elige Notas (con o sin imágenes) y Ajustes; al restaurar solo se ofrece lo que lleva el archivo (data/Backup.kt)
+- Copia automática (interruptor encima de la copia a mano): una al día si ha cambiado algo, en la carpeta que se elija (Drive…), con notas, imágenes y ajustes; se quedan las de los últimos 7 días; «Copiar ahora» y «Cambiar carpeta». Con notas protegidas pide el bloqueo al encenderla y lo recuerda en la tarjeta. Avisa si la carpeta deja de valer (CenotesApp.kt, ui/SettingsScreen.kt `AutoBackup`, CeKit `AutoBackup`)
 - Restaurar mezcla por `uuid`: gana la copia más reciente, no duplica, lo borrado para siempre sigue borrado, las etiquetas se casan por nombre sin mayúsculas, y los colores solo rellenan las etiquetas automáticas (data/Backup.kt)
 - Restaurar un archivo con notas deja Ajustes sin marcar; el resumen cuenta añadidas, actualizadas y borradas que siguen así. Acepta cualquier tipo de archivo; uno de otra app dice «no es una copia de Cenotes» (data/Backup.kt)
 - Un archivo dañado recupera las notas aunque falten imágenes y avisa; solo lee nombres sencillos y deja 300 MB libres en el dispositivo (data/Backup.kt)
@@ -141,5 +142,5 @@ Rutas relativas a `app/src/main/java/com/cenotes/app/`. Lo compartido (Aparienci
 - En la barra de selección solo se ve el número (sin la palabra), para que quepan los botones; TalkBack lo lee entero (ui/NotesListScreen.kt)
 
 ## No tiene
-Copia automática, escanear documentos, imprimir, Wear OS, enlaces con las otras apps Ce.
+Escanear documentos, imprimir, Wear OS, enlaces con las otras apps Ce.
 Descartado: plantillas, dibujo a mano, notas de voz, menú «/», enlaces entre notas.

@@ -4,6 +4,10 @@ Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.
 
 ## Sin publicar
 
+- **Copia automática**, en Ajustes → Copia de seguridad: un interruptor. Se elige una carpeta (mejor en Drive) y Cenotes guarda ahí una copia al día si ha cambiado algo, con wifi. Se quedan las de los últimos 7 días. Si la carpeta deja de valer, avisa.
+- Brutalista: ya no sale un hilo blanco en la esquina de abajo a la derecha de tarjetas y botones.
+- Los widgets se ven como son en el selector de widgets, en vez de una cuadrícula vacía.
+
 ## 3.6.0 — 2026-12-23
 - Los dos widgets tienen ahora el aspecto de los de Celander: título en el centro con cuántas notas hay, el + del color de la app, una barra de color delante de cada nota y borde fino. Siguen el tema claro u oscuro elegido en Cenotes.
 - Estrechos, el título ya no se parte en dos; y la lista llega hasta el borde.
