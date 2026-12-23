@@ -1,3 +1,8 @@
+## 3.7.0
+- Automatische Sicherung: ein neuer Schalter unter Einstellungen → Sicherung. Wähle einen Ordner, am besten in Drive, und Cenotes speichert dort einmal am Tag eine Kopie, wenn sich etwas geändert hat. Die der letzten 7 Tage bleiben, und du erfährst es, wenn der Ordner nicht mehr funktioniert.
+- Im Design „Brutalist“ ist unten rechts an Karten und Tasten keine dünne weiße Linie mehr zu sehen.
+- Die Widget-Auswahl zeigt jetzt, wie jedes Widget aussieht.
+
 ## 3.6.0
 - Beide Widgets haben ein neues Aussehen, gleich in allen Ce-Apps: Titel in der Mitte mit der Zahl deiner Notizen, das + in der Farbe der App und ein Farbbalken vor jeder Notiz. Sie folgen dem Design, das du in Cenotes gewählt hast.
 - In einem schmalen Widget wird der Titel nicht mehr umbrochen.

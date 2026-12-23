@@ -4,6 +4,7 @@ Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.
 
 ## Sin publicar
 
+## 3.7.0 — 2026-12-23
 - **Copia automática**, en Ajustes → Copia de seguridad: un interruptor. Se elige una carpeta (mejor en Drive) y Cenotes guarda ahí una copia al día si ha cambiado algo, con wifi. Se quedan las de los últimos 7 días. Si la carpeta deja de valer, avisa.
 - Brutalista: ya no sale un hilo blanco en la esquina de abajo a la derecha de tarjetas y botones.
 - Los widgets se ven como son en el selector de widgets, en vez de una cuadrícula vacía.

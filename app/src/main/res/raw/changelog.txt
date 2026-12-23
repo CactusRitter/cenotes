@@ -1,3 +1,8 @@
+## 3.7.0
+- Automatic backup: a new switch in Settings → Backup. Choose a folder, best in Drive, and Cenotes saves a copy there once a day if something has changed. The copies of the last 7 days stay, and you are told if the folder stops working.
+- Brutalist no longer shows a thin white line in the bottom right corner of cards and buttons.
+- The widget picker now shows what each widget looks like.
+
 ## 3.6.0
 - Both widgets have a new look, the same in every Ce app: centred title with how many notes you have, the + in the app's colour and a colour bar in front of each note. They follow the theme you chose in Cenotes.
 - In a narrow widget the title no longer breaks in two.

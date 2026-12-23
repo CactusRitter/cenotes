@@ -1,3 +1,8 @@
+## 3.7.0
+- Copia automática: un interruptor nuevo en Ajustes → Copia de seguridad. Elige una carpeta, mejor en Drive, y Cenotes guarda ahí una copia al día si ha cambiado algo. Se quedan las de los últimos 7 días, y te avisa si la carpeta deja de funcionar.
+- En Brutalista ya no sale un hilo blanco en la esquina de abajo a la derecha de tarjetas y botones.
+- El selector de widgets enseña ahora cómo es cada uno.
+
 ## 3.6.0
 - Los dos widgets tienen un aspecto nuevo, igual en todas las apps Ce: título en el centro con cuántas notas tienes, el + del color de la app y una barra de color delante de cada nota. Siguen el tema que hayas elegido en Cenotes.
 - En un widget estrecho, el título ya no se parte en dos.
