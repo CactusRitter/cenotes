@@ -72,6 +72,10 @@
     <string name="widget_titles_name">Cenotes · Titles</string>
     <string name="widget_titles_description">Just the titles of your notes</string>
     <string name="widget_empty">No notes yet.\nTap + to create one.</string>
+    <plurals name="widget_notes">
+        <item quantity="one">%1$d note</item>
+        <item quantity="other">%1$d notes</item>
+    </plurals>
     <string name="backup">Backup</string>
     <string name="backup_summary">Notes and settings in one .zip file</string>
     <string name="backup_create_title">What do you want to back up?</string>

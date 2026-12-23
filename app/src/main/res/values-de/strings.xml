@@ -69,6 +69,10 @@
     <string name="widget_titles_name">Cenotes · Titel</string>
     <string name="widget_titles_description">Nur die Titel deiner Notizen</string>
     <string name="widget_empty">Noch keine Notizen.\nTippe auf +, um eine zu erstellen.</string>
+    <plurals name="widget_notes">
+        <item quantity="one">%1$d Notiz</item>
+        <item quantity="other">%1$d Notizen</item>
+    </plurals>
     <string name="backup">Sicherung</string>
     <string name="backup_summary">Notizen und Einstellungen als .zip</string>
     <string name="backup_create_title">Was möchtest du sichern?</string>

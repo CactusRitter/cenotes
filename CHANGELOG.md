@@ -4,6 +4,9 @@ Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.
 
 ## Sin publicar
 
+- Los dos widgets tienen ahora el aspecto de los de Celander: título en el centro con cuántas notas hay, el + del color de la app, una barra de color delante de cada nota y borde fino. Siguen el tema claro u oscuro elegido en Cenotes.
+- Estrechos, el título ya no se parte en dos; y la lista llega hasta el borde.
+
 ## 3.5.0 — 2026-12-22
 - Con el orden «A mano», mantener pulsada una nota la deja seleccionada siempre. Antes se desmarcaba al levantar el dedo si estaba muy quieto o si se movía un poco.
 - Tableta: los botones y las barras de la lista vuelven a ser de cristal, no de un color liso, y «Lista de notas» en Apariencia es una tarjeta suelta, como en Cemail.

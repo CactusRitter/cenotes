@@ -152,10 +152,10 @@ private fun AppearancePage(settings: AppSettings, repo: SettingsRepository, onAc
     val actions = remember(repo) {
         object : CeAppearanceActions {
             override fun setSkin(skin: Skin) = repo.setSkin(skin)
-            override fun setThemeMode(mode: ThemeMode) = repo.setThemeMode(mode)
+            override fun setThemeMode(mode: ThemeMode) { repo.setThemeMode(mode); onAccentChanged() }
             override fun setDepth3d(on: Boolean) = repo.setDepth3d(on)
             override fun setThemeStyle(style: ThemeStyle) = repo.setThemeStyle(style)
-            override fun setAccent(accent: Accent) { repo.setAccent(accent); onAccentChanged() } // widgets use the accent colour too
+            override fun setAccent(accent: Accent) { repo.setAccent(accent); onAccentChanged() } // the widgets wear the same theme and colour
             override fun setCustomHue(hue: Float) { repo.setCustomHue(hue); onAccentChanged() }
             override fun setTransparency(percent: Int) = repo.setTransparency(percent)
         }

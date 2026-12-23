@@ -94,7 +94,7 @@ Rutas relativas a `app/src/main/java/com/cenotes/app/`. Lo compartido (Aparienci
 - Lo exportado se ofrece en la hoja de compartir de Android (para guardarlo en Drive o Archivos); solo se conserva la última exportación (ui/Export.kt)
 
 ## Accesos
-- 2 widgets de inicio, Cenotes (títulos y vista previa) y Cenotes · Títulos: hasta 30 notas (sin archivadas ni protegidas), «+» para nota nueva, tocar la cabecera abre la app, color de acento actual (widget/NotesWidgets.kt)
+- 2 widgets de inicio, Cenotes (títulos y vista previa) y Cenotes · Títulos: hasta 30 notas (sin archivadas ni protegidas) y cuántas hay, «+» para nota nueva, tocar la cabecera abre la app; el aspecto es el de los widgets de Celander (`com.ce.kit.widget`), con el tema y el acento de Cenotes (widget/NotesWidgets.kt)
 - 3 atajos fijos del lanzador (Nueva nota, Nueva lista, Buscar) y hasta 2 dinámicos con las notas fijadas (ExternalViews.kt, res/xml/shortcuts.xml)
 - Mosaico de Ajustes rápidos «Nota nueva» (NewNoteTile.kt)
 - Los widgets y atajos se actualizan tras cada cambio de notas (ExternalViews.kt)
