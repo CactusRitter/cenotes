@@ -3,6 +3,8 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.z.apk`, sin reemplazar la anterior) y, desde la 0.11.0, también como *release* de GitHub (`vx.y.z`, con el APK), que es de donde la app avisa de versiones nuevas. Lo que ve el usuario en Ajustes → Actualizaciones está en `app/src/main/res/raw*/changelog.txt` (inglés, español y alemán).
 
 ## Sin publicar
+- Al escribir en un campo, sube entero por encima del teclado en vez de quedar medio tapado.
+- Con el teclado abierto, la pantalla ya no se sube además de dejarle sitio.
 
 ## 3.7.0 — 2026-12-23
 - **Copia automática**, en Ajustes → Copia de seguridad: un interruptor. Se elige una carpeta (mejor en Drive) y Cenotes guarda ahí una copia al día si ha cambiado algo, con wifi. Se quedan las de los últimos 7 días. Si la carpeta deja de valer, avisa.
