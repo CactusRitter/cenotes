@@ -1,3 +1,9 @@
+## 3.8.0
+- Copy a whole note or a piece: touch and hold a text and “Select all” now takes the whole note, not just that paragraph (the paragraph is still there as “This paragraph”). “Select text”, in the ⋮ menu, opens the note in one piece so you can copy a part that spans several paragraphs.
+- Settings: what passes under the header while you scroll is now blurred instead of cut off.
+- When you type in a field, it now rises completely above the keyboard instead of being half covered.
+- With the keyboard open, the screen no longer scrolls up on top of making room for it.
+
 ## 3.7.0
 - Automatic backup: a new switch in Settings → Backup. Choose a folder, best in Drive, and Cenotes saves a copy there once a day if something has changed. The copies of the last 7 days stay, and you are told if the folder stops working.
 - Brutalist no longer shows a thin white line in the bottom right corner of cards and buttons.

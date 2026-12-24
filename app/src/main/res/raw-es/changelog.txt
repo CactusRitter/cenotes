@@ -1,3 +1,9 @@
+## 3.8.0
+- Copiar toda la nota o un trozo: al mantener pulsado un texto, «Seleccionar todo» coge la nota entera y no solo ese párrafo (el párrafo sigue ahí, como «Este párrafo»). «Seleccionar texto», en el menú ⋮, abre la nota en una pieza para copiar un trozo de varios párrafos.
+- Ajustes: lo que pasa por debajo de la cabecera al deslizar se desenfoca en vez de cortarse.
+- Al escribir en un campo, sube entero por encima del teclado en vez de quedar medio tapado.
+- Con el teclado abierto, la pantalla ya no se sube además de dejarle sitio.
+
 ## 3.7.0
 - Copia automática: un interruptor nuevo en Ajustes → Copia de seguridad. Elige una carpeta, mejor en Drive, y Cenotes guarda ahí una copia al día si ha cambiado algo. Se quedan las de los últimos 7 días, y te avisa si la carpeta deja de funcionar.
 - En Brutalista ya no sale un hilo blanco en la esquina de abajo a la derecha de tarjetas y botones.
