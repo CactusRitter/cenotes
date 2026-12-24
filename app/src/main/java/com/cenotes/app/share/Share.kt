@@ -82,7 +82,7 @@ class Share(
         val key = BoxKey.of(code, APP) ?: return false
         one.withLock {
             if (state.value.on) return@withLock
-            working { box(key).list(); begin(key) }
+            working { box(key).list(); dao.forgetDeleted(); begin(key) }
         }
         go()
         return true

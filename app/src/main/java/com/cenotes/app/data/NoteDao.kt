@@ -98,6 +98,10 @@ abstract class NoteDao {
     @Query("SELECT * FROM deleted_notes")
     abstract suspend fun deletedNotes(): List<DeletedNote>
 
+    /** What was deleted here before joining other devices says nothing about their notes. */
+    @Query("DELETE FROM deleted_notes")
+    abstract suspend fun forgetDeleted()
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertDeleted(deleted: List<DeletedNote>)
 

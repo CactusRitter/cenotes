@@ -127,6 +127,20 @@ class ShareTest {
         assertEquals("nothing goes back and forth once both are the same", before, tags)
     }
 
+    /** Old copies of the same notes on the one that joins, and some deleted there: the other loses nothing, and the later text wins. */
+    @Test fun theOneThatJoinsDeletesNothingOnTheOthers() = runBlocking {
+        val (a, b) = two { a, b ->
+            for (n in listOf("kept", "edited", "newer")) { a.write(n, "old", 10); b.write(n, "old", 10) }
+            b.dao.deleteNotes(listOf(b.note("kept")!!.id))
+            a.write("edited", "latest, on a", 500); b.write("edited", "older, on b", 300)
+            b.write("newer", "latest, on b", 900)
+        }
+        b.sync(); a.sync()
+        assertEquals(mapOf("kept" to "old", "edited" to "latest, on a", "newer" to "latest, on b"), a.texts())
+        assertEquals(a.texts(), b.texts())
+        assertEquals(listOf("older, on b"), b.dao.versionsOf(b.note("edited")!!.id).map { it.content })
+    }
+
     @Test fun theTextOfOneAndThePinOfTheOtherAreBothKept() = runBlocking {
         val (a, b) = two { a, _ -> a.write("n", "first", 10) }
         a.flag("n", 1000) { it.copy(pinned = true, color = 7) }
