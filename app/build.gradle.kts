@@ -17,8 +17,8 @@ android {
         applicationId = "com.cenotes.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 65
-        versionName = "3.8.0"
+        versionCode = 66
+        versionName = "3.9.0"
         buildConfigField("String", "SYNC_URL", "\"${local.getProperty("SYNC_URL", "")}\"")
         buildConfigField("String", "SYNC_APP_KEY", "\"${local.getProperty("SYNC_APP_KEY", "")}\"")
     }

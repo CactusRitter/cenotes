@@ -1,3 +1,9 @@
+## 3.9.0
+- Other devices (Settings): the same notes on all of them, and you can write on any. Scan a code and that is it. Everything is encrypted.
+- If the same note is written in two places at once, the other text stays in its History.
+- Automatic backup: devices that use the same folder no longer delete each other's copies.
+- Very large text no longer gets cut in the header and the bars.
+
 ## 3.8.0
 - Copy a whole note or a piece: touch and hold a text and “Select all” now takes the whole note, not just that paragraph (the paragraph is still there as “This paragraph”). “Select text”, in the ⋮ menu, opens the note in one piece so you can copy a part that spans several paragraphs.
 - Settings: what passes under the header while you scroll is now blurred instead of cut off.

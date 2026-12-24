@@ -1,3 +1,9 @@
+## 3.9.0
+- Otros dispositivos (Ajustes): las mismas notas en todos, y puedes escribir en cualquiera. Escaneas un código y listo. Todo va cifrado.
+- Si la misma nota se escribe en dos sitios a la vez, el otro texto queda en su Historial.
+- Copia automática: los dispositivos que usan la misma carpeta ya no se borran las copias.
+- La letra muy grande ya no se corta en la cabecera ni en las barras.
+
 ## 3.8.0
 - Copiar toda la nota o un trozo: al mantener pulsado un texto, «Seleccionar todo» coge la nota entera y no solo ese párrafo (el párrafo sigue ahí, como «Este párrafo»). «Seleccionar texto», en el menú ⋮, abre la nota en una pieza para copiar un trozo de varios párrafos.
 - Ajustes: lo que pasa por debajo de la cabecera al deslizar se desenfoca en vez de cortarse.
