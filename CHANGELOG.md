@@ -3,6 +3,7 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.z.apk`, sin reemplazar la anterior) y, desde la 0.11.0, también como *release* de GitHub (`vx.y.z`, con el APK), que es de donde la app avisa de versiones nuevas. Lo que ve el usuario en Ajustes → Actualizaciones está en `app/src/main/res/raw*/changelog.txt` (inglés, español y alemán).
 
 ## Sin publicar
+- Copia automática: si varios dispositivos usan la misma carpeta, cada uno borra solo sus copias antiguas.
 
 ## 3.8.0 — 2026-12-24
 - **Copiar toda la nota o un trozo:** al mantener pulsado un texto, «Seleccionar todo» coge la nota entera y no solo ese párrafo (el párrafo solo sigue ahí, como «Este párrafo»). «Seleccionar texto», en el menú ⋮, la abre en una pieza para copiar un trozo de varios párrafos.
