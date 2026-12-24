@@ -3,7 +3,7 @@
 Léelo junto a `CLAUDE.md`; inventario de funciones en `docs/FUNCIONES.md`. El traspaso anterior (hasta 2026-11-22, muy desfasado) está en `docs/archivo/`.
 
 ## Estado
-- **Sin publicar (24-dic): «Otros dispositivos»**, las mismas notas en todos (`share/`, inventario en `docs/FUNCIONES.md`). Base de datos v10. La dirección y la palabra del servidor están en `local.properties` (fuera de git); se explican en `Ce/sync-worker/README.md`. Publicada: 3.8.0.
+- **Publicada la 3.9.0 (24-dic): «Otros dispositivos»**, las mismas notas en todos (`share/`, inventario en `docs/FUNCIONES.md`). Base de datos v10. La dirección y la palabra del servidor están en `local.properties` (fuera de git); se explican en `Ce/sync-worker/README.md`.
 - Publicada: **3.1.0** (versionCode 52, release `v3.1.0`, 2026-12-19); antes 3.0.0 y 2.4.5. R8 ya va en las versiones publicadas (2.4.0).
 - 3.0.0/3.1.0: copia de seguridad y tarjeta de bienvenida desde **CeKit** (submódulo), orden común de Ajustes, píldora de vista con `SlidingPill`, menú ☰ solo con su botón.
 - **Sin publicar** (CHANGELOG): el aviso de actualización decía siempre «Cenotes…»; ahora pone el nombre de la propia app. Publicar solo cuando César o Ce Líder lo digan.
