@@ -234,6 +234,11 @@
     <string name="lock_note">Protect</string>
     <string name="unlock_note">Stop protecting</string>
     <string name="empty_locked">No protected notes.\nOpen a note and choose ⋮ → Protect.</string>
+    <string name="select_text">Select text</string>
+    <string name="select_text_hint">Press and hold a word and drag the ends.</string>
+    <string name="select_paragraph">This paragraph</string>
+    <string name="copy_all">Copy all</string>
+    <string name="copy_part">Copy selection</string>
     <string name="export">Export</string>
     <string name="export_pdf" translatable="false">PDF</string>
     <string name="export_pdf_body">To print or send, with its pictures</string>

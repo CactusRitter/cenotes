@@ -89,6 +89,16 @@ class MarkdownTest {
 
     private fun value(text: String, start: Int, end: Int = start) = TextFieldValue(text, TextRange(start, end))
 
+    @Test fun aNoteToReadAndCopyFrom() {
+        val note = "## Compra\n\nEl **pan** y la _leche_.\n\nMira [la receta](https://a.es/x_y_z) y https://b.es\n- [ ] uno <!--fold-->\n  - [x] dos\n1. primero\n![](foto.jpg)\n---\n<details>\n<summary>Caja</summary>\ndentro\n</details>\n```\n- [ ] código\n```\n"
+        assertEquals(
+            "Compra\n\nEl pan y la leche.\n\nMira la receta (https://a.es/x_y_z) y https://b.es\n☐ uno\n  ☑ dos\n1. primero\n———\n▸ Caja\ndentro\n- [ ] código",
+            markdownToReadingText(note),
+        )
+        assertEquals("", markdownToReadingText("\n\n"))
+        assertEquals("uno\n\n\ndos", markdownToReadingText("uno\n\n\ndos"))
+    }
+
     @Test fun boldGoesOnAndOff() {
         val on = toggleEmphasis(value("hola mundo", 6), bold = true) // the word under the cursor
         assertEquals("hola **mundo**", on.text)

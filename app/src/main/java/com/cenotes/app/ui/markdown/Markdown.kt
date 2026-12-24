@@ -73,6 +73,30 @@ fun markdownToPlainText(source: String): String =
         }
     }.joinToString("\n")
 
+private val WrittenLink = Regex("""\[([^\]]+)]\(([^)\s]+)\)""")
+
+/**
+ * The note as it is read, to take text out of it: without Markdown marks, with its blank lines, with the lines of the closed
+ * blocks too, and with the address of each link beside its name (alone, the name would lose it).
+ */
+fun markdownToReadingText(source: String): String =
+    parseMarkdown(source.lines().joinToString("\n") { if (DetailsOpenRegex.matches(it)) "<details open>" else it }).mapNotNull { block ->
+        fun line(text: String) = stripInline(text.replace(WrittenLink) { m -> if (m.groupValues[1] == m.groupValues[2]) m.groupValues[2] else m.groupValues[1] + " (" + m.groupValues[2] + ")" })
+        when (block) {
+            is MdBlock.Task -> "  ".repeat(block.indent) + (if (block.checked) "☑ " else "☐ ") + line(block.text)
+            is MdBlock.Bullet -> "  ".repeat(block.indent) + "• " + line(block.text)
+            is MdBlock.Numbered -> "  ".repeat(block.indent) + block.number + " " + line(block.text)
+            is MdBlock.Heading -> line(block.text)
+            is MdBlock.Quote -> line(block.text)
+            is MdBlock.Paragraph -> line(block.text)
+            is MdBlock.Toggle -> "▸ " + line(block.text)
+            is MdBlock.Code -> block.text
+            MdBlock.Rule -> "———"
+            MdBlock.Blank -> ""
+            is MdBlock.Image -> null
+        }
+    }.joinToString("\n").trim('\n')
+
 private fun stripInline(text: String): String =
     inlineMarkdown(text, InlineColors(androidx.compose.ui.graphics.Color.Unspecified, androidx.compose.ui.graphics.Color.Unspecified), links = false).text
 

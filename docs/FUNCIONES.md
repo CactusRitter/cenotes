@@ -20,6 +20,7 @@ Rutas relativas a `app/src/main/java/com/cenotes/app/`. Lo compartido (Aparienci
 - Pegar varias líneas las lee como Markdown (listas, casillas, código); en una lista, cada línea es un elemento (ui/markdown/BlockEditorState.kt)
 - Backspace al inicio de una línea quita primero el formato (casilla, viñeta…) y luego une con la anterior; una imagen solo se quita desde su menú (ui/markdown/BlockEditorState.kt)
 - El editor conserva cómo estaba escrito cada bloque (`mark`, `first`: `+`/`*`, `####`, lenguaje del código, número inicial) para no reescribir la nota al abrirla y cerrarla (ui/markdown/BlockEditorState.kt)
+- Copiar de una nota: «Seleccionar todo» del menú de selección abre la nota entera en una hoja de solo lectura, ya marcada, y «Este párrafo» marca solo ese; ⋮ → «Seleccionar texto» abre la misma hoja sin marcar. El botón copia todo o lo elegido, sin marcas de Markdown y con la dirección de los enlaces; lo de una nota protegida va marcado como sensible (ui/SelectText.kt)
 - Enlaces: diálogo con texto y dirección (rellena el texto con lo seleccionado); con el cursor sobre un enlace sale una ficha con el dominio y «Abrir» (añade https si falta) (ui/NoteMedia.kt)
 - Dictado por voz (reconocimiento de Android) en la línea donde estaba el cursor, con espacio delante si hace falta; avisa si el dispositivo no lo tiene (ui/NoteEditorScreen.kt)
 - Imágenes: galería (hasta 10 a la vez) o cámara; se copian a la app reducidas a 2048 px y con la rotación de la foto aplicada (data/ImageStore.kt)
@@ -124,6 +125,7 @@ Rutas relativas a `app/src/main/java/com/cenotes/app/`. Lo compartido (Aparienci
 
 ## Parece un fallo y no lo es
 - El menú lateral no se abre deslizando desde el borde: solo con ☰, igual en todas las apps Ce (ui/NotesListScreen.kt)
+- En el editor la selección no pasa de un párrafo a otro: cada uno es un campo de texto y Android no selecciona entre campos. Para eso está «Seleccionar texto» (ui/SelectText.kt)
 - Con orden «A mano» una pulsación larga no selecciona al soltar: si el dedo se mueve, arrastra y la tarjeta no queda seleccionada (ui/NotesListScreen.kt)
 - En la papelera tocar una nota no la abre: la selecciona para restaurarla o borrarla (ui/NotesListScreen.kt)
 - Una nota protegida en la lista o la papelera es solo un candado con «Nota protegida» mientras esté bloqueada (ui/NotesListScreen.kt)

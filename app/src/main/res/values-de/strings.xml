@@ -230,6 +230,11 @@
     <string name="lock_note">Schützen</string>
     <string name="unlock_note">Nicht mehr schützen</string>
     <string name="empty_locked">Keine geschützten Notizen.\nÖffne eine Notiz und wähle ⋮ → Schützen.</string>
+    <string name="select_text">Text auswählen</string>
+    <string name="select_text_hint">Halte ein Wort gedrückt und zieh an den Enden.</string>
+    <string name="select_paragraph">Dieser Absatz</string>
+    <string name="copy_all">Alles kopieren</string>
+    <string name="copy_part">Auswahl kopieren</string>
     <string name="export">Exportieren</string>
     <string name="export_pdf_body">Zum Drucken oder Senden, mit Bildern</string>
     <string name="export_markdown_body">Die Notiz so, wie sie gespeichert ist, für andere Notiz-Apps</string>

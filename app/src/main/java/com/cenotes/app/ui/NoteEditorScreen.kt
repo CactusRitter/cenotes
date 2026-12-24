@@ -1,6 +1,7 @@
 package com.cenotes.app.ui
 
 import com.ce.kit.places.PlaceChip
+import com.ce.kit.ui.CopyIcon
 import com.ce.kit.ui.CeLeaving
 import com.ce.kit.ui.CeRadius
 import com.ce.kit.ui.fadingSides
@@ -168,6 +169,7 @@ import com.ce.kit.ui.HistoryIcon
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import com.cenotes.app.ui.markdown.linkAt
+import com.cenotes.app.ui.markdown.markdownToReadingText
 import com.cenotes.app.ui.markdown.markdownToShareText
 import com.cenotes.app.ui.markdown.toggleEmphasis
 import com.cenotes.app.ui.markdown.toggleWrap
@@ -237,6 +239,8 @@ fun NoteEditorScreen(
     var imageMenuOpen by remember { mutableStateOf(false) }
     var moreMenuOpen by remember { mutableStateOf(false) }
     var pickingLabels by remember { mutableStateOf(false) }
+    // The note in one piece, to copy from it: null, closed; true, with everything selected.
+    var selecting by remember { mutableStateOf<Boolean?>(null) }
     val allLabels by viewModel.labels.collectAsStateWithLifecycle()
     var viewing by remember { mutableStateOf<File?>(null) }
     var linkTarget by remember { mutableStateOf<Pair<Long, TextRange>?>(null) }
@@ -402,7 +406,8 @@ fun NoteEditorScreen(
         } else if (imeSeen) {
             delay(250)
             imeSeen = false
-            focusManager.clearFocus()
+            // Not from the note to copy from: without the focus it would lose what is selected.
+            if (selecting == null) focusManager.clearFocus()
         }
     }
     val writing = editor.focused != null || (titleFocused && imeVisible)
@@ -476,6 +481,11 @@ fun NoteEditorScreen(
                                 },
                             )
                         }
+                        GlassMenuItem(
+                            text = stringResource(R.string.select_text),
+                            icon = CopyIcon,
+                            onClick = { moreMenuOpen = false; selecting = false },
+                        )
                         GlassMenuItem(
                             text = stringResource(R.string.export),
                             icon = OpenInNewIcon,
@@ -557,7 +567,7 @@ fun NoteEditorScreen(
                         }
                     }
                     Spacer(Modifier.height(12.dp))
-                    BlockList(editor, images::file, onOpenImage = { viewing = it })
+                    BlockList(editor, images::file, onOpenImage = { viewing = it }, onSelectNote = { focusManager.clearFocus(); selecting = true })
                     // Tapping the empty space under the text continues writing at the end.
                     Box(
                         Modifier
@@ -644,6 +654,10 @@ fun NoteEditorScreen(
     }
 
     viewing?.let { ImageViewer(it) { viewing = null } }
+
+    selecting?.let { all ->
+        SelectTextSheet(remember { markdownToReadingText(editor.toMarkdown()) }, everything = all, secret = locked) { selecting = null }
+    }
 
     CeLeaving(Unit.takeIf { pickingLabels }) {
         LabelPickerDialog(
@@ -797,7 +811,7 @@ private fun TitleField(value: String, onChange: (String) -> Unit, onNext: () -> 
 }
 
 @Composable
-private fun BlockList(editor: BlockEditorState, fileFor: (String) -> File, onOpenImage: (File) -> Unit) {
+private fun BlockList(editor: BlockEditorState, fileFor: (String) -> File, onOpenImage: (File) -> Unit, onSelectNote: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val transformation = remember(colors) {
         LiveInlineMarkdown(linkColor = colors.primary, codeBackground = colors.onSurface.copy(alpha = 0.08f))
@@ -886,7 +900,7 @@ private fun BlockList(editor: BlockEditorState, fileFor: (String) -> File, onOpe
                     val requester = remember(block.id) { requesters.getOrPut(block.id) { FocusRequester() } }
                     val dragging = dragId == block.id
                     BlockRow(
-                        block, numbers[block.id] ?: 0, editor, requester, transformation,
+                        block, numbers[block.id] ?: 0, editor, requester, transformation, onSelectNote,
                         modifier = inset
                             .onGloballyPositioned { rows[block.id] = it.positionInParent().y to it.size.height }
                             // TalkBack cannot drag the handle: "Move up" / "Move down" move the item one place.
@@ -990,6 +1004,7 @@ private fun BlockRow(
     editor: BlockEditorState,
     requester: FocusRequester,
     transformation: LiveInlineMarkdown,
+    onSelectNote: () -> Unit,
     modifier: Modifier = Modifier,
     /** For checklist items: the gesture of the handle at the start of the row (null = no handle). */
     dragHandle: Modifier? = null,
@@ -1086,7 +1101,7 @@ private fun BlockRow(
             else -> Unit
         }
         BlockField(
-            block, editor, requester, transformation, style, Modifier.weight(1f),
+            block, editor, requester, transformation, style, onSelectNote, Modifier.weight(1f),
             placeholder = when {
                 editor.blocks.size == 1 && type == BlockType.PARAGRAPH -> stringResource(R.string.content_hint)
                 type == BlockType.TOGGLE -> stringResource(R.string.toggle_hint)
@@ -1129,6 +1144,7 @@ private fun BlockField(
     requester: FocusRequester,
     transformation: LiveInlineMarkdown,
     style: TextStyle,
+    onSelectNote: () -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String? = null,
 ) {
@@ -1140,6 +1156,7 @@ private fun BlockField(
         visualTransformation = transformation,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         modifier = modifier
+            .selectAllIsTheNote({ editor.blocks.count { it.value.text.isNotEmpty() } > 1 }, { block.value }, onSelectNote)
             .focusRequester(requester)
             .onFocusChanged { editor.onFocus(block, it.isFocused) }
             .onPreviewKeyEvent { event ->

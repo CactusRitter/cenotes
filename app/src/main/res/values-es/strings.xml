@@ -232,6 +232,11 @@
     <string name="lock_note">Proteger</string>
     <string name="unlock_note">Dejar de proteger</string>
     <string name="empty_locked">No hay notas protegidas.\nAbre una nota y elige ⋮ → Proteger.</string>
+    <string name="select_text">Seleccionar texto</string>
+    <string name="select_text_hint">Mantén pulsada una palabra y arrastra los extremos.</string>
+    <string name="select_paragraph">Este párrafo</string>
+    <string name="copy_all">Copiar todo</string>
+    <string name="copy_part">Copiar lo elegido</string>
     <string name="export">Exportar</string>
     <string name="export_pdf_body">Para imprimir o enviar, con sus imágenes</string>
     <string name="export_markdown_body">La nota tal como se guarda, para otras apps de notas</string>
