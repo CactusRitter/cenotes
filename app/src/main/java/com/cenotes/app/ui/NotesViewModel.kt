@@ -238,6 +238,16 @@ class NotesViewModel(private val app: CenotesApp) : ViewModel() {
     /** Whether the editor [key] already has the note [id] on screen (a new note has its id once it is stored). */
     fun isOpen(key: String?, id: Long): Boolean = key != null && sessions[key]?.base?.id == id
 
+    /** The note of the editor [key] changed on another device: true, and the session is over, if nothing was written in it here. */
+    fun letGoIfUntouched(key: String): Boolean {
+        val session = sessions[key] ?: return false
+        val base = session.base ?: return false
+        val draft = session.draft
+        if (draft != null && (draft.title != base.title || (draft.content != session.shown && draft.content != base.content))) return false
+        sessions.remove(key)
+        return true
+    }
+
     private var autosave: Job? = null
 
     /** Last saves on their way. */

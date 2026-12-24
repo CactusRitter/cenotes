@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android's own backup keeps the notes, but only encrypted with this phone's screen lock (Google cannot read them); without a lock there is none. -->
+<!-- Android's own backup keeps the notes, but only encrypted with this phone's screen lock (Google cannot read them); without a lock there is none.
+     Sharing between devices stays out: a copy of this device would take its place in the box. -->
 <data-extraction-rules>
     <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <exclude domain="sharedpref" path="share.xml" />
+        <exclude domain="sharedpref" path="share_key.xml" />
+        <exclude domain="file" path="share-memory.json" />
     </cloud-backup>
     <device-transfer>
+        <exclude domain="sharedpref" path="share.xml" />
+        <exclude domain="sharedpref" path="share_key.xml" />
+        <exclude domain="file" path="share-memory.json" />
     </device-transfer>
 </data-extraction-rules>

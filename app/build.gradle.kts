@@ -6,6 +6,9 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// The server that passes the notes between devices (Ce/sync-worker). Without it in local.properties, the app just does not offer it.
+val local = Properties().apply { rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
+
 android {
     namespace = "com.cenotes.app"
     compileSdk = 37
@@ -16,6 +19,8 @@ android {
         targetSdk = 36
         versionCode = 65
         versionName = "3.8.0"
+        buildConfigField("String", "SYNC_URL", "\"${local.getProperty("SYNC_URL", "")}\"")
+        buildConfigField("String", "SYNC_APP_KEY", "\"${local.getProperty("SYNC_APP_KEY", "")}\"")
     }
 
     // Firma propia: keystore/keystore.properties (fuera de git; copia en Drive: Ce Apps/Común).
@@ -69,6 +74,9 @@ ksp {
 
 dependencies {
     implementation(project(":kit"))
+    implementation(project(":kitshare"))
+    implementation(kitLibs.work.runtime)
+    testImplementation(kitLibs.okhttp.mockwebserver)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

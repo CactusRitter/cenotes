@@ -74,7 +74,11 @@ class NoteKeeper(private val dao: NoteDao) {
      * Trash with the text it had ([Outcome.EMPTIED]), never away for good.
      */
     suspend fun save(session: EditSession, draft: Draft, closing: Boolean, turn: Long = session.nextTurn()): Outcome =
-        session.inTurn(turn, late = { if (session.base == null) Outcome.NOTHING else Outcome.KEPT }) { store(session, draft, closing) }
+        session.inTurn(turn, late = { if (session.base == null) Outcome.NOTHING else Outcome.KEPT }) {
+            var outcome = Outcome.NOTHING
+            dao.atOnce { outcome = store(session, draft, closing) }
+            outcome
+        }
 
     private suspend fun store(session: EditSession, draft: Draft, closing: Boolean): Outcome {
         val base = session.base ?: dao.byUuid(session.uuid)?.also { stored ->

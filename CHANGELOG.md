@@ -3,6 +3,8 @@
 Cada versión se guarda en Google Drive (`Mi unidad/Ce Apps/Cenotes/Cenotes-x.y.z.apk`, sin reemplazar la anterior) y, desde la 0.11.0, también como *release* de GitHub (`vx.y.z`, con el APK), que es de donde la app avisa de versiones nuevas. Lo que ve el usuario en Ajustes → Actualizaciones está en `app/src/main/res/raw*/changelog.txt` (inglés, español y alemán).
 
 ## Sin publicar
+- **Otros dispositivos**, en Ajustes: las mismas notas en todos, y se puede escribir en cualquiera. En el primero, «Empezar aquí» y «Añadir dispositivo» enseña un código; en los demás se escanea. Lo que se escribe llega a los otros en segundos si están abiertos. Todo va cifrado y el servidor no puede leerlo. Si la misma nota se escribe en dos sitios a la vez, queda la última y la otra va a su Historial. Fotos, etiquetas, recordatorios, lugares y papelera también; la apariencia es de cada dispositivo.
+- Con la letra del sistema muy grande ya no se cortan el subtítulo de la cabecera ni los nombres de las barras.
 - Copia automática: si varios dispositivos usan la misma carpeta, cada uno borra solo sus copias antiguas.
 
 ## 3.8.0 — 2026-12-24

@@ -258,4 +258,24 @@
     <string name="settings_row_diagnostics_body">Activity log and last error</string>
     <string name="settings_version">Version %1$s</string>
     <string name="backup_protected_body">The backup carries your protected notes, and the file is not encrypted: whoever opens it can read them.</string>
+
+    <!-- Other devices -->
+    <string name="share_title">Other devices</string>
+    <string name="share_row">The same notes on all of them</string>
+    <string name="share_start_title">Your notes on all your devices</string>
+    <string name="share_start_body">You can write on any of them and the others keep up by themselves.</string>
+    <string name="share_start">Start here</string>
+    <string name="share_join_title">I already use it on another one</string>
+    <string name="share_join_body">Scan the code the other device shows. The notes of both are put together and none is lost.</string>
+    <string name="share_alone">Only this device so far</string>
+    <string name="share_with">The same notes as %1$s</string>
+    <string name="share_last">Up to date: %1$s</string>
+    <string name="share_busy">Bringing everything up to date…</string>
+    <string name="share_add">Add a device</string>
+    <string name="share_now">Update now</string>
+    <string name="share_leave">Leave</string>
+    <string name="share_leave_body">Your notes stay on this device, and it goes on by itself. If it is the last one, what was sent is deleted from the server.</string>
+    <string name="share_how">On it: Settings → Other devices → Scan the code. Whoever has this code can read and change your notes, so show it only to your own devices.</string>
+    <string name="share_protected">The code also gives access to the protected notes</string>
+    <string name="share_gone">It is no longer shared. All your notes are still here.</string>
 </resources>

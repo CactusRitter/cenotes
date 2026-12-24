@@ -252,4 +252,24 @@
     <string name="settings_row_diagnostics_body">Aktivitätsprotokoll und letzter Fehler</string>
     <string name="settings_version">Version %1$s</string>
     <string name="backup_protected_body">Die Sicherung enthält deine geschützten Notizen, und die Datei ist nicht verschlüsselt: Wer sie öffnet, kann sie lesen.</string>
+
+    <!-- My devices -->
+    <string name="share_title">Andere Geräte</string>
+    <string name="share_row">Überall dieselben Notizen</string>
+    <string name="share_start_title">Deine Notizen auf all deinen Geräten</string>
+    <string name="share_start_body">Du kannst auf jedem schreiben, die anderen ziehen von selbst nach.</string>
+    <string name="share_start">Hier anfangen</string>
+    <string name="share_join_title">Ich nutze es schon auf einem anderen</string>
+    <string name="share_join_body">Scann den Code, den das andere Gerät zeigt. Die Notizen von beiden werden zusammengeführt, keine geht verloren.</string>
+    <string name="share_alone">Bisher nur dieses Gerät</string>
+    <string name="share_with">Dieselben Notizen wie %1$s</string>
+    <string name="share_last">Auf dem neuesten Stand: %1$s</string>
+    <string name="share_busy">Wird abgeglichen …</string>
+    <string name="share_add">Gerät hinzufügen</string>
+    <string name="share_now">Jetzt abgleichen</string>
+    <string name="share_leave">Verlassen</string>
+    <string name="share_leave_body">Deine Notizen bleiben auf diesem Gerät, es macht allein weiter. Ist es das letzte, wird das Gesendete vom Server gelöscht.</string>
+    <string name="share_how">Dort: Einstellungen → Andere Geräte → Code scannen. Wer diesen Code hat, kann deine Notizen lesen und ändern: Zeig ihn nur deinen eigenen Geräten.</string>
+    <string name="share_protected">Der Code öffnet auch die geschützten Notizen</string>
+    <string name="share_gone">Es wird nicht mehr geteilt. Alle deine Notizen sind noch hier.</string>
 </resources>

@@ -3,6 +3,10 @@ package com.cenotes.app
 import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
@@ -96,6 +100,21 @@ class MainActivity : FragmentActivity() {
                     if (editingId == id || (editingId == 0L && vm.isOpen("note:0:$newNoteSession", id))) return
                     openCount++
                     editingId = id
+                }
+
+                // What another device writes shows up while Cenotes is open.
+                val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
+                LaunchedEffect(lifecycle) {
+                    lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+                        while (app.share.state.map { it.on }.first { it }) { app.share.sync(); delay(30_000) }
+                    }
+                }
+                // Also in the open note, unless something is being written in it: then both are put together when it is saved.
+                LaunchedEffect(Unit) {
+                    app.share.changed.collect { ids ->
+                        val id = editingId
+                        if (id != null && id in ids && vm.letGoIfUntouched("note:$id:$openCount")) openCount++
+                    }
                 }
 
                 fun startNewNote(template: String, title: String = "") {
@@ -263,6 +282,8 @@ class MainActivity : FragmentActivity() {
         super.onStop()
         notes.saveOpen()
         if (!isChangingConfigurations) notes.leftScreen()
+        val app = application as CenotesApp
+        if (app.share.state.value.on) com.cenotes.app.share.ShareWorker.soon(app)
     }
 
     private fun hideFromRecents(hide: Boolean) {

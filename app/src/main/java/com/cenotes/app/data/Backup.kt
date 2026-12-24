@@ -298,7 +298,7 @@ class Backup(
                 dao.setPlace(id, placeId, pl.leave)
             }
             // The label and place calls above stamp "now"; the note keeps the time it had in the backup.
-            dao.setModified(id, note.modifiedAt)
+            dao.setModified(id, note.modifiedAt, note.flagsAt)
         }
         return ImportResult(added, skipped, imageCount, updated, kept, notesRestored = true)
     }

@@ -48,6 +48,7 @@ import com.cenotes.app.data.SettingsRepository
 import com.ce.kit.ui.glass.glass
 import com.ce.kit.ui.theme.Accent
 import com.ce.kit.ui.BackupIcon
+import com.ce.kit.ui.DevicesIcon
 import com.ce.kit.ui.DownloadIcon
 import com.ce.kit.ui.LabelIcon
 import com.ce.kit.ui.PaletteIcon
@@ -65,6 +66,7 @@ private object SettingsRoute {
     const val APPEARANCE = "appearance"
     const val NOTES = "notes"
     const val LABEL_COLORS = "label_colors"
+    const val SHARE = "share"
     const val BACKUP = "backup"
     const val UPDATES = "updates"
     const val DIAGNOSTICS = "diagnostics"
@@ -90,11 +92,13 @@ fun SettingsScreen(
     // The dialogs of the pages live here, not in the scrolling page: a GlassDialog fills the box it is drawn in.
     val colorEditor = rememberColorEditorState()
     val backupUi = rememberBackupUi(backup, onNotesImported, onAccentChanged)
+    var leaving by remember { mutableStateOf(false) }
 
     val title = when (route) {
         SettingsRoute.APPEARANCE -> stringResource(R.string.appearance)
         SettingsRoute.NOTES -> stringResource(R.string.section_notes)
         SettingsRoute.LABEL_COLORS -> stringResource(R.string.label_colors)
+        SettingsRoute.SHARE -> stringResource(R.string.share_title)
         SettingsRoute.BACKUP -> stringResource(R.string.backup)
         SettingsRoute.UPDATES -> stringResource(R.string.settings_section_updates)
         SettingsRoute.DIAGNOSTICS -> stringResource(R.string.settings_section_diagnostics)
@@ -109,6 +113,7 @@ fun SettingsScreen(
         overlay = {
             ColorEditorDialogs(colorEditor, onAdd = onAddColor, onEdit = onEditColor, onDelete = onDeleteColor)
             BackupDialogs(backupUi)
+            LeaveSharingDialog(leaving) { leaving = false }
         },
     ) { target ->
         when (target) {
@@ -116,6 +121,7 @@ fun SettingsScreen(
             SettingsRoute.APPEARANCE -> AppearancePage(settings, repo, onAccentChanged)
             SettingsRoute.NOTES -> NotesPage(settings, repo)
             SettingsRoute.LABEL_COLORS -> LabelColorsPage(settings, colorEditor)
+            SettingsRoute.SHARE -> SharePage { leaving = true }
             SettingsRoute.BACKUP -> {
                 AutoBackup(backup)
                 BackupPage(backupUi)
@@ -130,12 +136,14 @@ fun SettingsScreen(
 
 @Composable
 private fun MainPage(settings: AppSettings, onRoute: (String) -> Unit) {
+    val share = (androidx.compose.ui.platform.LocalContext.current.applicationContext as com.cenotes.app.CenotesApp).share
     val rows: List<Triple<String, String, Pair<String, ImageVector>>> = orderedSettingsRows(
         appearance = Triple(stringResource(R.string.appearance), stringResource(R.string.settings_row_appearance_body), SettingsRoute.APPEARANCE to PaletteIcon),
         backup = Triple(stringResource(R.string.backup), stringResource(R.string.backup_summary), SettingsRoute.BACKUP to BackupIcon),
-        own = listOf(
+        own = listOfNotNull(
             Triple(stringResource(R.string.section_notes), stringResource(R.string.settings_row_notes_body), SettingsRoute.NOTES to NotesIcon),
             Triple(stringResource(R.string.label_colors), stringResource(R.string.label_colors_summary, settings.customColors.size, MaxCustomColors), SettingsRoute.LABEL_COLORS to LabelIcon),
+            if (!share.possible) null else Triple(stringResource(R.string.share_title), stringResource(R.string.share_row), SettingsRoute.SHARE to DevicesIcon),
         ),
         updates = Triple(stringResource(R.string.settings_section_updates), stringResource(R.string.settings_version, BuildConfig.VERSION_NAME), SettingsRoute.UPDATES to DownloadIcon),
         diagnostics = Triple(stringResource(R.string.settings_section_diagnostics), stringResource(R.string.settings_row_diagnostics_body), SettingsRoute.DIAGNOSTICS to Icons.Filled.Info),

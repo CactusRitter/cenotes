@@ -35,7 +35,16 @@ data class Note(
     @ColumnInfo(defaultValue = "") val uuid: String = newUuid(),
     /** Last change of anything in the note (text, flags, colour, labels, Trash, order); the clock for sync and conflicts. [updatedAt] stays "last text edit" and only orders the list. */
     @ColumnInfo(defaultValue = "0") val modifiedAt: Long = System.currentTimeMillis(),
-)
+    /**
+     * Last change of anything but the text (flags, colour, labels, reminder, Trash, order). Together with [updatedAt] it lets
+     * two devices put a note together: a pin on one and a sentence on the other are both kept.
+     */
+    @ColumnInfo(defaultValue = "0") val flagsAt: Long = modifiedAt,
+) {
+    /** Whether something other than the text is different in [other]. */
+    fun differsBesidesText(other: Note): Boolean =
+        copy(title = "", content = "", updatedAt = 0, modifiedAt = 0, flagsAt = 0) != other.copy(title = "", content = "", updatedAt = 0, modifiedAt = 0, flagsAt = 0)
+}
 
 /**
  * A place a note can remind you at (the supermarket, home…), saved with a name to use again. It is found on the device
@@ -135,10 +144,11 @@ data class Reminder(
 
 fun newUuid(): String = java.util.UUID.randomUUID().toString()
 
-/** Days a tombstone is kept. Decision to review if sync arrives: dropping it too soon could resurrect a note from a device that has not synced for months. */
-const val TombstoneDays = 90
-
-/** A note deleted for good (not just in the Trash): remembered by its [uuid] so it does not come back from a backup or another device. */
+/**
+ * A note deleted for good (not just in the Trash): remembered by its [uuid], for ever, so it does not come back from a
+ * backup or from a device that was off for months. [deletedAt] is the clock ([Note.modifiedAt]) of the note that was
+ * deleted: a change made elsewhere after that one was never seen here, so it wins and the note stays.
+ */
 @Entity(tableName = "deleted_notes")
 data class DeletedNote(
     @PrimaryKey val uuid: String,

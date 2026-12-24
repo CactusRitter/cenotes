@@ -4,8 +4,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * A note as JSON: the one place that knows the note's file format. The backup uses it now, and a future sync can use it
- * for the per-note files, so both always agree. Labels and the place go by name (their ids are local to each phone).
+ * A note as JSON: the one place that knows the note's file format. The backup and the sharing between devices
+ * ([com.cenotes.app.share.Lane]) both use it, so they always agree. Labels and the place go by name (their ids are local to each phone).
  */
 object NoteSerializer {
 
@@ -23,6 +23,7 @@ object NoteSerializer {
             .put("archived", note.archived)
             .put("updatedAt", note.updatedAt)
             .put("modifiedAt", note.modifiedAt)
+            .put("flagsAt", note.flagsAt)
             .put("createdAt", note.createdAt)
             .put("color", note.color)
             .put("reminderAt", note.reminderAt ?: 0L)
@@ -52,6 +53,7 @@ object NoteSerializer {
             position = o.optLong("position", updatedAt),
             uuid = uuid.ifEmpty { newUuid() },
             modifiedAt = o.optLong("modifiedAt", updatedAt),
+            flagsAt = o.optLong("flagsAt", o.optLong("modifiedAt", updatedAt)),
         )
         val labels = o.optJSONArray("labels")?.let { names ->
             (0 until names.length()).mapNotNull { names.optString(it).trim().takeIf(String::isNotEmpty) }

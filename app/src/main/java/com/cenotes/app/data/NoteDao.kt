@@ -23,7 +23,7 @@ abstract class NoteDao {
     @Query("SELECT * FROM notes WHERE trashedAt IS NOT NULL ORDER BY trashedAt DESC")
     abstract fun observeTrash(): Flow<List<Note>>
 
-    @Query("UPDATE notes SET trashedAt = :at, modifiedAt = " + NowSql + " WHERE id IN (:ids)")
+    @Query("UPDATE notes SET trashedAt = :at, modifiedAt = " + NowSql + ", flagsAt = " + NowSql + " WHERE id IN (:ids)")
     abstract suspend fun setTrashed(ids: Collection<Long>, at: Long?)
 
     @Query("SELECT id FROM notes WHERE trashedAt IS NOT NULL AND trashedAt < :before")
@@ -32,10 +32,10 @@ abstract class NoteDao {
     @Query("SELECT id FROM notes WHERE trashedAt IS NOT NULL")
     abstract suspend fun trashIds(): List<Long>
 
-    @Query("UPDATE notes SET locked = :locked, modifiedAt = " + NowSql + " WHERE id IN (:ids)")
+    @Query("UPDATE notes SET locked = :locked, modifiedAt = " + NowSql + ", flagsAt = " + NowSql + " WHERE id IN (:ids)")
     abstract suspend fun setLocked(ids: Collection<Long>, locked: Boolean)
 
-    @Query("UPDATE notes SET color = :color, modifiedAt = " + NowSql + " WHERE id IN (:ids)")
+    @Query("UPDATE notes SET color = :color, modifiedAt = " + NowSql + ", flagsAt = " + NowSql + " WHERE id IN (:ids)")
     abstract suspend fun setColor(ids: Collection<Long>, color: Int)
 
     // ---- Reminders ----
@@ -67,16 +67,29 @@ abstract class NoteDao {
     @Update
     protected abstract suspend fun updateRaw(note: Note)
 
-    /** Saves the note and stamps [Note.modifiedAt]. */
-    open suspend fun update(note: Note) = updateRaw(note.copy(modifiedAt = maxOf(System.currentTimeMillis(), note.modifiedAt)))
+    /** Saves the note and stamps [Note.modifiedAt], and [Note.flagsAt] if more than the text changed. */
+    @Transaction
+    open suspend fun update(note: Note) {
+        val now = maxOf(System.currentTimeMillis(), note.modifiedAt)
+        val was = get(note.id)
+        updateRaw(note.copy(modifiedAt = now, flagsAt = if (was == null || was.differsBesidesText(note)) now else was.flagsAt))
+    }
 
-    @Query("UPDATE notes SET modifiedAt = " + NowSql + " WHERE id IN (:ids)")
+    /** Runs [block] with nothing else written in between. */
+    @Transaction
+    open suspend fun atOnce(block: suspend () -> Unit) = block()
+
+    /** Every note, the Trash included. */
+    @Query("SELECT * FROM notes ORDER BY id")
+    abstract suspend fun everything(): List<Note>
+
+    @Query("UPDATE notes SET modifiedAt = " + NowSql + ", flagsAt = " + NowSql + " WHERE id IN (:ids)")
     abstract suspend fun touch(ids: Collection<Long>)
 
-    @Query("UPDATE notes SET archived = :archived, modifiedAt = " + NowSql + " WHERE id IN (:ids)")
+    @Query("UPDATE notes SET archived = :archived, modifiedAt = " + NowSql + ", flagsAt = " + NowSql + " WHERE id IN (:ids)")
     abstract suspend fun setArchived(ids: Collection<Long>, archived: Boolean)
 
-    @Query("UPDATE notes SET pinned = :pinned, modifiedAt = " + NowSql + " WHERE id IN (:ids)")
+    @Query("UPDATE notes SET pinned = :pinned, modifiedAt = " + NowSql + ", flagsAt = " + NowSql + " WHERE id IN (:ids)")
     abstract suspend fun setPinned(ids: Collection<Long>, pinned: Boolean)
 
     @Query("DELETE FROM notes WHERE id IN (:ids)")
@@ -88,11 +101,8 @@ abstract class NoteDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertDeleted(deleted: List<DeletedNote>)
 
-    @Query("DELETE FROM deleted_notes WHERE deletedAt < :before")
-    abstract suspend fun purgeDeleted(before: Long)
-
-    @Query("UPDATE notes SET modifiedAt = :at WHERE id = :id")
-    abstract suspend fun setModified(id: Long, at: Long)
+    @Query("UPDATE notes SET modifiedAt = :at, flagsAt = :flagsAt WHERE id = :id")
+    abstract suspend fun setModified(id: Long, at: Long, flagsAt: Long = at)
 
     @Query("SELECT * FROM notes WHERE uuid = :uuid LIMIT 1")
     abstract suspend fun byUuid(uuid: String): Note?
@@ -100,9 +110,7 @@ abstract class NoteDao {
     /** Deletes notes together with their label links and their history, and remembers them as deleted for good. */
     @Transaction
     open suspend fun deleteNotes(ids: Collection<Long>) {
-        val now = System.currentTimeMillis()
-        insertDeleted(getMany(ids).map { DeletedNote(it.uuid, now) })
-        purgeDeleted(now - TombstoneDays * 24L * 60 * 60 * 1000)
+        insertDeleted(getMany(ids).map { DeletedNote(it.uuid, it.modifiedAt) })
         deleteLinksOfNotes(ids)
         deleteVersionsOf(ids)
         deleteNotesOnly(ids)
@@ -128,8 +136,12 @@ abstract class NoteDao {
     @Query("DELETE FROM places WHERE id = :id")
     protected abstract suspend fun deletePlaceOnly(id: Long)
 
-    @Query("UPDATE notes SET placeId = NULL WHERE placeId = :id")
+    @Query("UPDATE notes SET placeId = NULL, modifiedAt = " + NowSql + ", flagsAt = " + NowSql + " WHERE placeId = :id")
     protected abstract suspend fun clearPlace(id: Long)
+
+    /** The notes with a label count as changed when it gets another name or goes. */
+    @Query("UPDATE notes SET modifiedAt = " + NowSql + ", flagsAt = " + NowSql + " WHERE id IN (SELECT noteId FROM note_labels WHERE labelId = :labelId)")
+    protected abstract suspend fun touchLabelled(labelId: Long)
 
     /** Forgets a saved place; the notes that reminded there just stop doing so. */
     @Transaction
@@ -142,12 +154,12 @@ abstract class NoteDao {
     @Query("SELECT * FROM notes WHERE placeId IS NOT NULL AND trashedAt IS NULL")
     abstract suspend fun placeReminders(): List<Note>
 
-    @Query("UPDATE notes SET placeId = :placeId, placeLeave = :leave, modifiedAt = " + NowSql + " WHERE id = :id")
+    @Query("UPDATE notes SET placeId = :placeId, placeLeave = :leave, modifiedAt = " + NowSql + ", flagsAt = " + NowSql + " WHERE id = :id")
     abstract suspend fun setPlace(id: Long, placeId: Long?, leave: Boolean)
 
     // ---- Order by hand ----
 
-    @Query("UPDATE notes SET position = :position, modifiedAt = " + NowSql + " WHERE id = :id")
+    @Query("UPDATE notes SET position = :position, modifiedAt = " + NowSql + ", flagsAt = " + NowSql + " WHERE id = :id")
     abstract suspend fun setPosition(id: Long, position: Long)
 
     /** Gives each note its new place (id → position) at once. */
@@ -199,7 +211,13 @@ abstract class NoteDao {
     abstract suspend fun labelByName(name: String): Label?
 
     @Query("UPDATE labels SET name = :name WHERE id = :id")
-    abstract suspend fun renameLabel(id: Long, name: String)
+    protected abstract suspend fun renameLabelOnly(id: Long, name: String)
+
+    @Transaction
+    open suspend fun renameLabel(id: Long, name: String) {
+        renameLabelOnly(id, name)
+        touchLabelled(id)
+    }
 
     @Query("UPDATE labels SET color = :color WHERE id = :id")
     abstract suspend fun setLabelColor(id: Long, color: Int)
@@ -217,6 +235,7 @@ abstract class NoteDao {
     /** Removes a label everywhere; the notes themselves stay. */
     @Transaction
     open suspend fun deleteLabel(id: Long) {
+        touchLabelled(id)
         deleteLinksOfLabel(id)
         deleteLabelOnly(id)
     }

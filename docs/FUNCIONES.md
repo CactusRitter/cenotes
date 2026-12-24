@@ -38,7 +38,7 @@ Rutas relativas a `app/src/main/java/com/cenotes/app/`. Lo compartido (Aparienci
 - Historial: al cerrar una nota cuyo texto cambió se guarda el texto anterior (una versión por sesión, las 20 últimas); ⋮ → Historial muestra las versiones y «Restaurar» guarda antes lo que había en pantalla (ui/HistoryViews.kt)
 - Abrir de nuevo (widget, aviso) la nota que ya está abierta la deja como está; si otra apertura de la misma nota tiene texto sin guardar, se guarda antes (ui/NotesViewModel.kt)
 - Nota protegida abierta: al salir de Cenotes se guarda y se cierra, y al volver pide el bloqueo; no se dibuja ni un instante (ui/NoteEditorScreen.kt)
-- Base de datos Room v9 con migraciones probadas; cada nota tiene `uuid` y `modifiedAt`, y los borrados definitivos se recuerdan 90 días (`deleted_notes`) para que no resuciten desde una copia (data/NotesDatabase.kt)
+- Base de datos Room v10 con migraciones probadas; cada nota tiene `uuid`, `modifiedAt` y `flagsAt`, y los borrados definitivos se recuerdan para siempre (`deleted_notes`) para que no resuciten desde una copia (data/NotesDatabase.kt)
 
 ## Lista de notas
 - Cuadrícula escalonada (columnas de al menos 160 dp) o lista de una columna; la tarjeta enseña 8 bloques en cuadrícula y 4 en lista (ui/NotesListScreen.kt)
@@ -112,14 +112,15 @@ Rutas relativas a `app/src/main/java/com/cenotes/app/`. Lo compartido (Aparienci
 - Copia de Android (nube o móvil nuevo) solo si va cifrada con el bloqueo (res/xml/data_extraction_rules.xml); los ajustes nunca exportan claves con pinta de secreto (data/SettingsRepository.kt)
 - Aviso de versión nueva en GitHub una o dos veces al día, desactivable en Ajustes → Actualizaciones (MainActivity.kt)
 - Diagnóstico: registro de actividad, último error y una línea de salud diaria con las cantidades de la app (notas, papelera, versiones, imágenes) (CenotesApp.kt)
-- Sin cuentas ni sincronización: el dispositivo es el original
+- **Otros dispositivos** (Ajustes): las mismas notas en todos y todos escriben. Caja cifrada en el servidor de Ce (`Ce/sync-worker`), la clave solo va en el código QR. Cada dispositivo tiene su carril con todas sus notas y lee los de los demás (share/Share.kt); la mezcla (share/Lane.kt, `Merger`) lleva dos relojes por nota, `updatedAt` para el texto y `flagsAt` para lo demás, y gana el más reciente de cada uno. Si dos textos chocan, el que pierde va al Historial. Una nota borrada deja una marca para siempre; si en otro sitio se escribió después, vuelve. Al unirse, dos notas iguales quedan en una. Pasa 4 s después de escribir, cada 30 s con la app abierta, al salir y cada 30 min cerrada (share/ShareWorker.kt). Los ajustes no se comparten
+- Sin la dirección del servidor en `local.properties` (SYNC_URL, SYNC_APP_KEY) la app se compila igual y no ofrece «Otros dispositivos»
 - Idiomas: inglés, español y alemán
 
 ## Accesibilidad
 - TalkBack: interruptores y opciones dicen si están elegidos, tarjetas con «Abrir»/«Seleccionar», la selección lee «N seleccionadas», colores con nombre y «Subir»/«Bajar» en tarjetas y casillas (ui/NotesListScreen.kt)
 
 ## Pruebas automáticas
-- `./gradlew :app:testDebugUnitTest` (105 pruebas, sin emulador, 1 min). `EditorFuzzTest`: miles de sesiones de edición al azar, siempre las mismas; si falla, el mensaje da la semilla y los pasos. Con cada cambio del editor, subir un momento el número de sesiones a 200.000
+- `./gradlew :app:testDebugUnitTest` (127 pruebas, sin emulador, 1 min). `EditorFuzzTest`: miles de sesiones de edición al azar, siempre las mismas; si falla, el mensaje da la semilla y los pasos. Con cada cambio del editor, subir un momento el número de sesiones a 200.000
 - `MigrationTest` usa una copia real del dueño si está en su Drive (nunca se copia al repositorio). `BackupTest`, `NoteDaoTest`, `NoteKeeperTest`, `RemindersTest`, `NotesViewModelTest`, `ExportTest`, `PdfExportTest`, `LaunchActionTest`: lo que dicen sus nombres
 - Sin pruebas: las pantallas (Compose), los widgets y el envío de archivos; eso, en el emulador
 
@@ -146,3 +147,5 @@ Rutas relativas a `app/src/main/java/com/cenotes/app/`. Lo compartido (Aparienci
 ## No tiene
 Escanear documentos, imprimir, Wear OS, enlaces con las otras apps Ce.
 Descartado: plantillas, dibujo a mano, notas de voz, menú «/», enlaces entre notas.
+- Un recordatorio que ya sonó en un dispositivo sigue apuntado en otro que aún no lo ha dado: suena en cada uno (share/Lane.kt)
+- Fotos de más de 19 MB no pasan a los otros dispositivos: queda en el registro de Diagnóstico (share/Share.kt)

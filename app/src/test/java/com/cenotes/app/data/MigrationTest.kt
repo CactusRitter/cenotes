@@ -22,7 +22,7 @@ import java.io.File
 import java.util.zip.ZipFile
 
 /**
- * Every old database (versions 1 to 8) opens in today's app with nothing lost, using César's real notes when his
+ * Every old database (versions 1 to 9) opens in today's app with nothing lost, using César's real notes when his
  * backup is on this computer and a hand-made set otherwise.
  *
  * The real notes are read at test time and never copied into the repository (it is public). They come from
@@ -45,12 +45,12 @@ class MigrationTest {
     fun everyOldVersionMigratesWithNothingLost() {
         val fixture = fixture()
         println("MigrationTest: ${fixture.source}, ${fixture.notes.size} notes, ${fixture.labels.size} labels")
-        for (version in 1..8) {
+        for (version in 1..9) {
             val name = "v$version.db"
             createAt(version, name, fixture)
             val db = open(name)
             check(version, fixture, db)
-            // Opening it a second time (already at 9) must not touch anything.
+            // Opening it a second time (already up to date) must not touch anything.
             db.close()
             check(version, fixture, open(name))
         }
@@ -118,6 +118,8 @@ class MigrationTest {
                 put("reminderAt", n.reminderAt); put("reminderRepeat", n.reminderRepeat); put("locked", n.locked); put("position", n.position)
                 if (n.place != null && version >= 8) { put("placeId", f.places.indexOf(n.place) + 1L); put("placeLeave", n.placeLeave) }
             }
+            // From version 9 on every note has its own identity and clock, and they must come through untouched.
+            if (version >= 9) { cv.put("uuid", "note-${i + 1}"); cv.put("modifiedAt", n.updatedAt) }
             cv.keySet().toList().forEach { if (it !in noteCols) cv.remove(it) }
             db.insert("notes", SQLiteDatabase.CONFLICT_ABORT, cv)
         }
@@ -165,10 +167,11 @@ class MigrationTest {
 
     private fun check(version: Int, f: Fixture, room: NotesDatabase) = runBlocking {
         val db = room.openHelper.writableDatabase
-        assertEquals("v$version user_version", 9, db.version)
+        assertEquals("v$version user_version", 10, db.version)
         val dao = room.noteDao()
         val notes = dao.getMany((1L..f.notes.size).toList()).associateBy { it.id }
         assertEquals("v$version notes", f.notes.size, notes.size)
+        if (version >= 9) notes.forEach { (id, n) -> assertEquals("v$version identity and clocks of $id", listOf("note-$id", n.updatedAt, n.updatedAt), listOf(n.uuid, n.modifiedAt, n.flagsAt)) }
         assertEquals("v$version uuids", f.notes.size, notes.values.map { it.uuid }.filter { it.isNotEmpty() }.toSet().size)
         f.notes.forEachIndexed { i, e ->
             val n = notes.getValue(i + 1L)

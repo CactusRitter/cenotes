@@ -254,4 +254,24 @@
     <string name="settings_row_diagnostics_body">Registro de actividad y último error</string>
     <string name="settings_version">Versión %1$s</string>
     <string name="backup_protected_body">La copia lleva tus notas protegidas y el archivo no va cifrado: quien lo abra podrá leerlas.</string>
+
+    <!-- My devices -->
+    <string name="share_title">Otros dispositivos</string>
+    <string name="share_row">Las mismas notas en todos</string>
+    <string name="share_start_title">Tus notas en todos tus dispositivos</string>
+    <string name="share_start_body">Puedes escribir en cualquiera y los demás se ponen al día solos.</string>
+    <string name="share_start">Empezar aquí</string>
+    <string name="share_join_title">Ya lo uso en otro</string>
+    <string name="share_join_body">Escanea el código que enseña el otro dispositivo. Las notas de los dos se juntan y no se pierde ninguna.</string>
+    <string name="share_alone">De momento, solo este dispositivo</string>
+    <string name="share_with">Las mismas notas que %1$s</string>
+    <string name="share_last">Al día: %1$s</string>
+    <string name="share_busy">Poniéndose al día…</string>
+    <string name="share_add">Añadir dispositivo</string>
+    <string name="share_now">Actualizar ahora</string>
+    <string name="share_leave">Dejarlo</string>
+    <string name="share_leave_body">Tus notas se quedan en este dispositivo, que sigue por su cuenta. Si es el último, lo enviado se borra del servidor.</string>
+    <string name="share_how">En él: Ajustes → Otros dispositivos → Escanear el código. Quien tenga este código puede leer y cambiar tus notas: enséñalo solo a tus dispositivos.</string>
+    <string name="share_protected">El código también da acceso a las notas protegidas</string>
+    <string name="share_gone">Ya no se comparte. Todas tus notas siguen aquí.</string>
 </resources>

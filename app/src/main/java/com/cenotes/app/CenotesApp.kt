@@ -6,10 +6,21 @@ import com.cenotes.app.data.Backup
 import com.cenotes.app.data.ImageStore
 import com.cenotes.app.data.NotesDatabase
 import com.cenotes.app.data.SettingsRepository
+import com.cenotes.app.share.Share
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import okhttp3.OkHttpClient
 
+@OptIn(FlowPreview::class)
 class CenotesApp : Application() {
     override fun onCreate() {
         super.onCreate()
@@ -32,6 +43,14 @@ class CenotesApp : Application() {
                 isEmpty = backup::isEmpty,
             ),
         )
+        // What is written here goes to the other devices a moment after it stops changing.
+        appScope.launch {
+            share.state.map { it.on }.distinctUntilChanged().collectLatest { on ->
+                if (!on) return@collectLatest
+                val dao = database.noteDao()
+                combine(dao.observeAll(), dao.observeTrash(), dao.observeLabels(), dao.observeLinks()) { _, _, _, _ -> }.drop(1).debounce(4_000).collect { share.sync() }
+            }
+        }
     }
 
     val database: NotesDatabase by lazy {
@@ -45,6 +64,15 @@ class CenotesApp : Application() {
     val images: ImageStore by lazy { ImageStore(this) }
 
     val backup: Backup by lazy { Backup(this, database.noteDao(), images, settings) }
+
+    /** The same notes on the person's other devices (Settings → Other devices). */
+    val share: Share by lazy {
+        Share(this, database.noteDao(), images, OkHttpClient(), BuildConfig.SYNC_URL, BuildConfig.SYNC_APP_KEY, arrived = {
+            ExternalViews.refresh(this)
+            com.cenotes.app.notify.Reminders.schedule(this)
+            com.cenotes.app.notify.Places.sync(this)
+        })
+    }
 
     /** New versions published on GitHub (Settings → Updates and the notice at the top of the notes). */
     val updates: com.ce.kit.update.Updates get() = com.ce.kit.CeKit.updates

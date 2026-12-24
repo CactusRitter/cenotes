@@ -5,14 +5,22 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Note::class, Label::class, NoteLabel::class, NoteVersion::class, Place::class, DeletedNote::class], version = 9, exportSchema = true)
+@Database(entities = [Note::class, Label::class, NoteLabel::class, NoteVersion::class, Place::class, DeletedNote::class], version = 10, exportSchema = true)
 abstract class NotesDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
 
     companion object {
         /** Every migration, oldest first: the app and the migration tests use this same list. */
         val AllMigrations: Array<Migration> by lazy {
-            arrayOf(Migration1To2, Migration2To3, Migration3To4, Migration4To5, Migration5To6, Migration6To7, Migration7To8, Migration8To9)
+            arrayOf(Migration1To2, Migration2To3, Migration3To4, Migration4To5, Migration5To6, Migration6To7, Migration7To8, Migration8To9, Migration9To10)
+        }
+
+        /** 3.8 → 3.9: the clock of everything but the text, starting at the one the note had. */
+        val Migration9To10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `notes` ADD COLUMN `flagsAt` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("UPDATE `notes` SET `flagsAt` = `modifiedAt`")
+            }
         }
 
         /**
