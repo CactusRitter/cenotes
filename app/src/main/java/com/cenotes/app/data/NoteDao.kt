@@ -10,17 +10,23 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 abstract class NoteDao {
+    // Long readings are in a transaction: Android brings them in pieces, and a note deleted between two of them closed the app
+    // (seen in Cemail, 2026-12-25: "Couldn't read row 310").
+
     // ---- Notes ----
 
     /** Every note that is not in the Trash (the list, widgets, shortcuts and backups only see these). */
     @Query("SELECT * FROM notes WHERE trashedAt IS NULL ORDER BY pinned DESC, updatedAt DESC")
+    @Transaction
     abstract fun observeAll(): Flow<List<Note>>
 
     @Query("SELECT * FROM notes WHERE trashedAt IS NULL ORDER BY pinned DESC, updatedAt DESC")
+    @Transaction
     abstract suspend fun all(): List<Note>
 
     /** The Trash, most recently deleted first. */
     @Query("SELECT * FROM notes WHERE trashedAt IS NOT NULL ORDER BY trashedAt DESC")
+    @Transaction
     abstract fun observeTrash(): Flow<List<Note>>
 
     @Query("UPDATE notes SET trashedAt = :at, modifiedAt = " + NowSql + ", flagsAt = " + NowSql + " WHERE id IN (:ids)")
@@ -53,12 +59,14 @@ abstract class NoteDao {
 
     /** Contents of every note, Trash and history included (its images are kept until the note is gone for good). */
     @Query("SELECT content FROM notes UNION ALL SELECT content FROM note_versions")
+    @Transaction
     abstract suspend fun allContents(): List<String>
 
     @Query("SELECT * FROM notes WHERE id = :id")
     abstract suspend fun get(id: Long): Note?
 
     @Query("SELECT * FROM notes WHERE id IN (:ids)")
+    @Transaction
     abstract suspend fun getMany(ids: Collection<Long>): List<Note>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -81,6 +89,7 @@ abstract class NoteDao {
 
     /** Every note, the Trash included. */
     @Query("SELECT * FROM notes ORDER BY id")
+    @Transaction
     abstract suspend fun everything(): List<Note>
 
     @Query("UPDATE notes SET modifiedAt = " + NowSql + ", flagsAt = " + NowSql + " WHERE id IN (:ids)")
@@ -179,6 +188,7 @@ abstract class NoteDao {
 
     /** Earlier versions of a note, the latest first. */
     @Query("SELECT * FROM note_versions WHERE noteId = :noteId ORDER BY savedAt DESC, id DESC")
+    @Transaction
     abstract suspend fun versionsOf(noteId: Long): List<NoteVersion>
 
     @Insert
