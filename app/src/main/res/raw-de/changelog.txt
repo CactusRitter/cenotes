@@ -1,3 +1,6 @@
+## 3.9.1
+- Lange Listen werden sicherer gelesen: Cenotes kann sich nicht mehr schließen, wenn genau dann eine Notiz gelöscht wird.
+
 ## 3.9.0
 - Andere Geräte (Einstellungen): überall dieselben Notizen, und du kannst auf jedem schreiben. Code scannen, fertig. Alles ist verschlüsselt.
 - Wird dieselbe Notiz an zwei Orten gleichzeitig geschrieben, bleibt der andere Text in ihrem Verlauf.
